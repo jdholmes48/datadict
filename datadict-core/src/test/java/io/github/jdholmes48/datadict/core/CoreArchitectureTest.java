@@ -32,9 +32,7 @@ class CoreArchitectureTest {
                 "org.bson..",
                 "jakarta.persistence..",
                 "javax.persistence..",
-                "org.hibernate..")
-            // The core has no classes yet. Remove this line once phase 1 adds the model.
-            .allowEmptyShould(true);
+                "org.hibernate..");
 
     rule.check(CORE_CLASSES);
   }
