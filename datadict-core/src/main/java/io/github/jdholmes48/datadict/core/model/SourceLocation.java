@@ -8,12 +8,22 @@ package io.github.jdholmes48.datadict.core.model;
  */
 public record SourceLocation(String typeName, String memberName) {
 
+  /**
+   * Validates the components and copies collections.
+   *
+   * @throws IllegalArgumentException if typeName is blank
+   */
   public SourceLocation {
     Checks.requireText(typeName, "typeName");
     memberName = Checks.orEmpty(memberName);
   }
 
-  /** The location of a class itself. */
+  /**
+   * The location of a class itself.
+   *
+   * @param typeName fully qualified name of the class
+   * @return the location, with an empty member name
+   */
   public static SourceLocation ofType(String typeName) {
     return new SourceLocation(typeName, "");
   }

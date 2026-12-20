@@ -38,6 +38,11 @@ public record FieldDescriptor(
   // Segments contain no dots or brackets and may end in one or more "[]".
   private static final Pattern PATH = Pattern.compile("[^.\\[\\]]+(\\[])*(\\.[^.\\[\\]]+(\\[])*)*");
 
+  /**
+   * Validates the components and copies collections.
+   *
+   * @throws IllegalArgumentException if a name is blank or the path is malformed
+   */
   public FieldDescriptor {
     Checks.requireText(path, "path");
     if (!PATH.matcher(path).matches()) {
