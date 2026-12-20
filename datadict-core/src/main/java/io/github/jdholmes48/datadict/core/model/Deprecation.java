@@ -8,6 +8,7 @@ package io.github.jdholmes48.datadict.core.model;
  */
 public record Deprecation(String reason, String since) {
 
+  /** Validates the components and copies collections. */
   public Deprecation {
     reason = Checks.orEmpty(reason);
     since = Checks.orEmpty(since);

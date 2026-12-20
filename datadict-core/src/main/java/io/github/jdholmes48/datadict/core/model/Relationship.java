@@ -12,6 +12,11 @@ import java.util.Map;
 public record Relationship(
     String fieldPath, String targetEntity, Map<String, String> dialectAttributes) {
 
+  /**
+   * Validates the components and copies collections.
+   *
+   * @throws IllegalArgumentException if the field path or target is blank
+   */
   public Relationship {
     Checks.requireText(fieldPath, "fieldPath");
     Checks.requireText(targetEntity, "targetEntity");

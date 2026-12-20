@@ -12,6 +12,11 @@ import java.util.Set;
  */
 public record Dictionary(List<EntityDescriptor> entities) {
 
+  /**
+   * Validates the components and copies collections.
+   *
+   * @throws IllegalArgumentException if two entities share a name
+   */
   public Dictionary {
     entities = Checks.copy(entities);
     Set<String> names = new HashSet<>();

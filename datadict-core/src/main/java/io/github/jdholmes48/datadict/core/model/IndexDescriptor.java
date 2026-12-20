@@ -15,6 +15,11 @@ import java.util.Map;
 public record IndexDescriptor(
     String name, List<String> fieldPaths, boolean unique, Map<String, String> dialectAttributes) {
 
+  /**
+   * Validates the components and copies collections.
+   *
+   * @throws IllegalArgumentException if the name is blank or no fields are given
+   */
   public IndexDescriptor {
     Checks.requireText(name, "name");
     fieldPaths = Checks.copy(fieldPaths);

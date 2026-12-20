@@ -29,6 +29,11 @@ public record EntityDescriptor(
     Optional<SourceLocation> source,
     Map<String, String> dialectAttributes) {
 
+  /**
+   * Validates the components and copies collections.
+   *
+   * @throws IllegalArgumentException if a name is blank
+   */
   public EntityDescriptor {
     Checks.requireText(name, "name");
     Checks.requireText(storageName, "storageName");
