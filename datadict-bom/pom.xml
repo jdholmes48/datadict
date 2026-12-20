@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Standalone on purpose: no parent, so users who import this BOM get only
+       datadict versions, not our test-library versions.
+       Keep <version> in step with datadict-parent. -->
+  <groupId>io.github.jdholmes48</groupId>
+  <artifactId>datadict-bom</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <name>datadict BOM</name>
+  <description>Bill of materials: import this to align the versions of all datadict modules.</description>
+  <url>https://github.com/jdholmes48/datadict</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>jdholmes48</id>
+      <name>Jack Holmes</name>
+      <url>https://github.com/jdholmes48</url>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/jdholmes48/datadict.git</connection>
+    <developerConnection>scm:git:git@github.com:jdholmes48/datadict.git</developerConnection>
+    <url>https://github.com/jdholmes48/datadict</url>
+    <tag>HEAD</tag>
+  </scm>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.github.jdholmes48</groupId>
+        <artifactId>datadict-annotations</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.jdholmes48</groupId>
+        <artifactId>datadict-core</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.jdholmes48</groupId>
+        <artifactId>datadict-processor</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.jdholmes48</groupId>
+        <artifactId>datadict-dialect-mongo</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.jdholmes48</groupId>
+        <artifactId>datadict-testkit</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <plugins>
+      <!-- Declared only so `./mvnw spotless:apply` resolves in this parentless module; no formats, so it does nothing.
+           Keep the version in step with datadict-parent. -->
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>3.12.0</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>
