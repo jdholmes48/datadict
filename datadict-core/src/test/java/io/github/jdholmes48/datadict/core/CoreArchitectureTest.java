@@ -1,5 +1,6 @@
 package io.github.jdholmes48.datadict.core;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -35,5 +36,17 @@ class CoreArchitectureTest {
                 "org.hibernate..");
 
     rule.check(CORE_CLASSES);
+  }
+
+  @Test
+  void coreDependsOnlyOnTheJdk() {
+    // javax.lang.model is allowed because dialects run inside the compiler.
+    classes()
+        .that()
+        .resideInAPackage(CORE_PACKAGE + "..")
+        .should()
+        .onlyDependOnClassesThat()
+        .resideInAnyPackage("java..", "javax.lang.model..", CORE_PACKAGE + "..")
+        .check(CORE_CLASSES);
   }
 }
