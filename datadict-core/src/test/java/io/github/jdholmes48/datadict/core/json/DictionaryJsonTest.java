@@ -21,7 +21,8 @@ class DictionaryJsonTest {
   private static String golden() throws IOException {
     try (InputStream in =
         DictionaryJsonTest.class.getResourceAsStream("/json/sample-dictionary.json")) {
-      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        assert in != null;
+        return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
   }
 
@@ -38,6 +39,10 @@ class DictionaryJsonTest {
                 Optional.empty(),
                 Optional.empty(),
                 null)));
+  }
+
+  private static String json(String singleQuoted) {
+    return singleQuoted.replace('\'', '"');
   }
 
   @Test
@@ -130,10 +135,9 @@ class DictionaryJsonTest {
   }
 
   @ParameterizedTest
-  @ValueSource(
-      strings = {"{\"entities\": []}", "{\"schemaVersion\": 2}", "{\"schemaVersion\": \"1\"}"})
-  void rejectsOtherSchemaVersions(String json) {
-    assertThatThrownBy(() -> DictionaryJson.read(json))
+  @ValueSource(strings = {"{'entities': []}", "{'schemaVersion': 2}", "{'schemaVersion': '1'}"})
+  void rejectsOtherSchemaVersions(String input) {
+    assertThatThrownBy(() -> DictionaryJson.read(json(input)))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Unsupported schemaVersion");
   }
@@ -145,37 +149,36 @@ class DictionaryJsonTest {
         "{",
         "[]",
         "{} x",
-        "{\"schemaVersion\": 1, \"schemaVersion\": 1}",
-        "{\"schemaVersion\": 1,}",
+        "{'schemaVersion': 1, 'schemaVersion': 1}",
+        "{'schemaVersion': 1,}",
         "{schemaVersion: 1}",
-        "{\"schemaVersion\" 1}",
-        "{\"schemaVersion\": 01}",
-        "{\"schemaVersion\": tru}",
-        "{\"schemaVersion\": 1, \"entities\": [1]}",
-        "{\"schemaVersion\": 1, \"entities\": {}}",
-        "{\"schemaVersion\": 1, \"entities\": [{\"storageName\": \"o\"}]}",
-        "{\"schemaVersion\": 1, \"entities\": [{\"name\": 5, \"storageName\": \"o\"}]}",
-        "{\"schemaVersion\": 1, \"entities\": [{\"name\": \"O\", \"storageName\": \"o\","
-            + " \"dialectAttributes\": {\"a\": 1}}]}",
-        "{\"schemaVersion\": 1, \"entities\": [{\"name\": \"O\", \"storageName\": \"o\","
-            + " \"source\": \"x\"}]}",
-        "{\"schemaVersion\": 1, \"entities\": [{\"name\": \"O\", \"storageName\": \"o\","
-            + " \"fields\": [{\"path\": \"a\", \"storageName\": \"a\", \"logicalType\": \"BLOB\"}]}]}",
-        "{\"schemaVersion\": 1, \"entities\": [{\"name\": \"O\", \"storageName\": \"o\","
-            + " \"fields\": [{\"path\": \"a\", \"storageName\": \"a\", \"logicalType\": \"ID\","
-            + " \"required\": \"yes\"}]}]}",
-        "{\"schemaVersion\": 1, \"entities\": [{\"name\": \"O\", \"storageName\": \"o\","
-            + " \"indexes\": [{\"name\": \"i\", \"fieldPaths\": [null]}]}]}",
-        "{\"schemaVersion\": 1, \"entities\": [{\"name\": \"O\", \"storageName\": \"o\","
-            + " \"indexes\": [{\"name\": \"i\", \"fieldPaths\": \"a\"}]}]}",
-        "{\"a\": \"unterminated",
-        "{\"a\": \"bad \\x escape\"}",
-        "{\"a\": \"bad \\u12g4 escape\"}",
-        "{\"a\": \"raw \n newline\"}",
-        "{\"a\": \"ends in backslash\\",
+        "{'schemaVersion' 1}",
+        "{'schemaVersion': 01}",
+        "{'schemaVersion': tru}",
+        "{'schemaVersion': 1, 'entities': [1]}",
+        "{'schemaVersion': 1, 'entities': {}}",
+        "{'schemaVersion': 1, 'entities': [{'storageName': 'o'}]}",
+        "{'schemaVersion': 1, 'entities': [{'name': 5, 'storageName': 'o'}]}",
+        "{'schemaVersion': 1, 'entities': [{'name': 'O', 'storageName': 'o',"
+            + " 'dialectAttributes': {'a': 1}}]}",
+        "{'schemaVersion': 1, 'entities': [{'name': 'O', 'storageName': 'o', 'source': 'x'}]}",
+        "{'schemaVersion': 1, 'entities': [{'name': 'O', 'storageName': 'o',"
+            + " 'fields': [{'path': 'a', 'storageName': 'a', 'logicalType': 'BLOB'}]}]}",
+        "{'schemaVersion': 1, 'entities': [{'name': 'O', 'storageName': 'o',"
+            + " 'fields': [{'path': 'a', 'storageName': 'a', 'logicalType': 'ID',"
+            + " 'required': 'yes'}]}]}",
+        "{'schemaVersion': 1, 'entities': [{'name': 'O', 'storageName': 'o',"
+            + " 'indexes': [{'name': 'i', 'fieldPaths': [null]}]}]}",
+        "{'schemaVersion': 1, 'entities': [{'name': 'O', 'storageName': 'o',"
+            + " 'indexes': [{'name': 'i', 'fieldPaths': 'a'}]}]}",
+        "{'a': 'unterminated",
+        "{'a': 'bad \\x escape'}",
+        "{'a': 'bad \\u12g4 escape'}",
+        "{'a': 'raw \n newline'}",
+        "{'a': 'ends in backslash\\",
       })
-  void rejectsInvalidInput(String json) {
-    assertThatThrownBy(() -> DictionaryJson.read(json))
+  void rejectsInvalidInput(String input) {
+    assertThatThrownBy(() -> DictionaryJson.read(json(input)))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageStartingWith("Invalid dictionary JSON: ");
   }

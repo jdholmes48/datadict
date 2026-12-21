@@ -1,5 +1,7 @@
 package io.github.jdholmes48.datadict.core.model;
 
+import static java.lang.String.format;
+
 import java.util.Comparator;
 import java.util.List;
 
@@ -22,10 +24,13 @@ public record Dictionary(List<EntityDescriptor> entities) {
         Checks.copy(entities).stream()
             .sorted(Comparator.comparing(EntityDescriptor::name))
             .toList();
-    for (int i = 1; i < entities.size(); i++) {
-      if (entities.get(i).name().equals(entities.get(i - 1).name())) {
-        throw new IllegalArgumentException("Duplicate entity name: " + entities.get(i).name());
+
+    String prev = null;
+    for (EntityDescriptor entity : entities) {
+      if (entity.name().equals(prev)) {
+        throw new IllegalArgumentException(format("Duplicate entity name: %s", entity.name()));
       }
+      prev = entity.name();
     }
   }
 }

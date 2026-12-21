@@ -79,63 +79,66 @@ public final class DictionaryJson {
 
   // Writing
 
-  private static Map<String, Object> entity(EntityDescriptor e) {
+  private static Map<String, Object> entity(EntityDescriptor entity) {
     return object(
-        "name", e.name(),
-        "storageName", e.storageName(),
-        "description", e.description(),
-        "deprecation", e.deprecation().map(DictionaryJson::deprecation).orElse(null),
-        "source", e.source().map(DictionaryJson::source).orElse(null),
-        "fields", e.fields().stream().map(DictionaryJson::field).toList(),
-        "indexes", e.indexes().stream().map(DictionaryJson::index).toList(),
-        "relationships", e.relationships().stream().map(DictionaryJson::relationship).toList(),
-        "dialectAttributes", new TreeMap<>(e.dialectAttributes()));
+        "name", entity.name(),
+        "storageName", entity.storageName(),
+        "description", entity.description(),
+        "deprecation", orNull(entity.deprecation(), DictionaryJson::deprecation),
+        "source", entity.source().map(DictionaryJson::source).orElse(null),
+        "fields", entity.fields().stream().map(DictionaryJson::field).toList(),
+        "indexes", entity.indexes().stream().map(DictionaryJson::index).toList(),
+        "relationships", entity.relationships().stream().map(DictionaryJson::relationship).toList(),
+        "dialectAttributes", sortedByKey(entity.dialectAttributes()));
   }
 
-  private static Map<String, Object> field(FieldDescriptor f) {
+  private static Map<String, Object> field(FieldDescriptor field) {
     return object(
-        "path", f.path(),
-        "storageName", f.storageName(),
-        "logicalType", f.logicalType().name(),
-        "nativeType", f.nativeType(),
-        "required", f.required(),
-        "classification", f.classification().name(),
-        "description", f.description(),
-        "constraints", f.constraints().stream().map(DictionaryJson::constraint).toList(),
-        "deprecation", f.deprecation().map(DictionaryJson::deprecation).orElse(null),
-        "source", f.source().map(DictionaryJson::source).orElse(null),
-        "dialectAttributes", new TreeMap<>(f.dialectAttributes()));
+        "path", field.path(),
+        "storageName", field.storageName(),
+        "logicalType", field.logicalType().name(),
+        "nativeType", field.nativeType(),
+        "required", field.required(),
+        "classification", field.classification().name(),
+        "description", field.description(),
+        "constraints", field.constraints().stream().map(DictionaryJson::constraint).toList(),
+        "deprecation", orNull(field.deprecation(), DictionaryJson::deprecation),
+        "source", field.source().map(DictionaryJson::source).orElse(null),
+        "dialectAttributes", sortedByKey(field.dialectAttributes()));
   }
 
-  private static Map<String, Object> index(IndexDescriptor i) {
+  private static Map<String, Object> index(IndexDescriptor index) {
     return object(
-        "name", i.name(),
-        "fieldPaths", i.fieldPaths(),
-        "unique", i.unique(),
-        "dialectAttributes", new TreeMap<>(i.dialectAttributes()));
+        "name", index.name(),
+        "fieldPaths", index.fieldPaths(),
+        "unique", index.unique(),
+        "dialectAttributes", sortedByKey(index.dialectAttributes()));
   }
 
-  private static Map<String, Object> relationship(Relationship r) {
+  private static Map<String, Object> relationship(Relationship relationship) {
     return object(
-        "fieldPath", r.fieldPath(),
-        "targetEntity", r.targetEntity(),
-        "dialectAttributes", new TreeMap<>(r.dialectAttributes()));
+        "fieldPath", relationship.fieldPath(),
+        "targetEntity", relationship.targetEntity(),
+        "dialectAttributes", sortedByKey(relationship.dialectAttributes()));
   }
 
-  private static Map<String, Object> constraint(Constraint c) {
-    return object("kind", c.kind(), "parameters", new TreeMap<>(c.parameters()));
+  private static Map<String, Object> constraint(Constraint constraint) {
+    return object("kind", constraint.kind(), "parameters", sortedByKey(constraint.parameters()));
   }
 
-  private static Map<String, Object> deprecation(Deprecation d) {
-    return object("reason", d.reason(), "since", d.since());
+  private static Map<String, Object> deprecation(Deprecation deprecation) {
+    return object("reason", deprecation.reason(), "since", deprecation.since());
   }
 
-  private static Map<String, Object> source(SourceLocation s) {
-    return object("typeName", s.typeName(), "memberName", s.memberName());
+  private static Map<String, Object> source(SourceLocation source) {
+    return object("typeName", source.typeName(), "memberName", source.memberName());
   }
 
   /** An object whose keys keep the order given. */
   private static Map<String, Object> object(Object... keysAndValues) {
+    if (keysAndValues.length % 2 != 0) {
+      throw new IllegalArgumentException("object() takes key/value pairs");
+    }
     Map<String, Object> map = new LinkedHashMap<>();
     for (int i = 0; i < keysAndValues.length; i += 2) {
       map.put((String) keysAndValues[i], keysAndValues[i + 1]);
@@ -145,57 +148,59 @@ public final class DictionaryJson {
 
   // Reading. Missing keys become null, which the model's constructors default or reject.
 
-  private static EntityDescriptor readEntity(Map<String, Object> e) {
+  private static EntityDescriptor readEntity(Map<String, Object> entityMap) {
     return new EntityDescriptor(
-        string(e, "name"),
-        string(e, "storageName"),
-        string(e, "description"),
-        list(e, "fields", DictionaryJson::readField),
-        list(e, "indexes", DictionaryJson::readIndex),
-        list(e, "relationships", DictionaryJson::readRelationship),
-        optional(e, "deprecation", DictionaryJson::readDeprecation),
-        optional(e, "source", DictionaryJson::readSource),
-        stringMap(e, "dialectAttributes"));
+        string(entityMap, "name"),
+        string(entityMap, "storageName"),
+        string(entityMap, "description"),
+        list(entityMap, "fields", DictionaryJson::readField),
+        list(entityMap, "indexes", DictionaryJson::readIndex),
+        list(entityMap, "relationships", DictionaryJson::readRelationship),
+        optional(entityMap, "deprecation", DictionaryJson::readDeprecation),
+        optional(entityMap, "source", DictionaryJson::readSource),
+        stringMap(entityMap, "dialectAttributes"));
   }
 
-  private static FieldDescriptor readField(Map<String, Object> f) {
+  private static FieldDescriptor readField(Map<String, Object> fieldMap) {
     return new FieldDescriptor(
-        string(f, "path"),
-        string(f, "storageName"),
-        enumValue(f, "logicalType", LogicalType.class),
-        string(f, "nativeType"),
-        bool(f, "required"),
-        enumValue(f, "classification", Classification.class),
-        string(f, "description"),
-        list(f, "constraints", DictionaryJson::readConstraint),
-        optional(f, "deprecation", DictionaryJson::readDeprecation),
-        optional(f, "source", DictionaryJson::readSource),
-        stringMap(f, "dialectAttributes"));
+        string(fieldMap, "path"),
+        string(fieldMap, "storageName"),
+        enumValue(fieldMap, "logicalType", LogicalType.class),
+        string(fieldMap, "nativeType"),
+        bool(fieldMap, "required"),
+        enumValue(fieldMap, "classification", Classification.class),
+        string(fieldMap, "description"),
+        list(fieldMap, "constraints", DictionaryJson::readConstraint),
+        optional(fieldMap, "deprecation", DictionaryJson::readDeprecation),
+        optional(fieldMap, "source", DictionaryJson::readSource),
+        stringMap(fieldMap, "dialectAttributes"));
   }
 
-  private static IndexDescriptor readIndex(Map<String, Object> i) {
+  private static IndexDescriptor readIndex(Map<String, Object> indexMap) {
     return new IndexDescriptor(
-        string(i, "name"),
-        strings(i, "fieldPaths"),
-        bool(i, "unique"),
-        stringMap(i, "dialectAttributes"));
+        string(indexMap, "name"),
+        strings(indexMap, "fieldPaths"),
+        bool(indexMap, "unique"),
+        stringMap(indexMap, "dialectAttributes"));
   }
 
-  private static Relationship readRelationship(Map<String, Object> r) {
+  private static Relationship readRelationship(Map<String, Object> relMap) {
     return new Relationship(
-        string(r, "fieldPath"), string(r, "targetEntity"), stringMap(r, "dialectAttributes"));
+        string(relMap, "fieldPath"),
+        string(relMap, "targetEntity"),
+        stringMap(relMap, "dialectAttributes"));
   }
 
-  private static Constraint readConstraint(Map<String, Object> c) {
-    return new Constraint(string(c, "kind"), stringMap(c, "parameters"));
+  private static Constraint readConstraint(Map<String, Object> constraintMap) {
+    return new Constraint(string(constraintMap, "kind"), stringMap(constraintMap, "parameters"));
   }
 
-  private static Deprecation readDeprecation(Map<String, Object> d) {
-    return new Deprecation(string(d, "reason"), string(d, "since"));
+  private static Deprecation readDeprecation(Map<String, Object> deprecationMap) {
+    return new Deprecation(string(deprecationMap, "reason"), string(deprecationMap, "since"));
   }
 
-  private static SourceLocation readSource(Map<String, Object> s) {
-    return new SourceLocation(string(s, "typeName"), string(s, "memberName"));
+  private static SourceLocation readSource(Map<String, Object> sourceMap) {
+    return new SourceLocation(string(sourceMap, "typeName"), string(sourceMap, "memberName"));
   }
 
   private static String string(Map<String, Object> map, String key) {
@@ -262,6 +267,15 @@ public final class DictionaryJson {
     Map<String, String> result = new LinkedHashMap<>();
     value.forEach((k, v) -> result.put(k, asString(v, key + "." + k)));
     return result;
+  }
+
+  private static Map<String, String> sortedByKey(Map<String, String> map) {
+    return new TreeMap<>(map);
+  }
+
+  private static <T> Map<String, Object> orNull(
+          Optional<T> value, Function<T, Map<String, Object>> writer) {
+    return value.map(writer).orElse(null);
   }
 
   @SuppressWarnings("unchecked") // JsonParser only builds Map<String, Object> for objects.
