@@ -1,6 +1,6 @@
-# datadict
+<p align="center"><img src="docs/assets/datadict-banner.png" alt="datadict: build-time data dictionary for your persistence model"></p>
 
-Generates a data dictionary of your persistence model at build time.
+**datadict** generates a data dictionary of your persistence model at build time.
 
 datadict reads your entity classes while they compile and produces a dictionary of every collection or table, field, type, constraint, index and relationship, with descriptions taken from your Javadoc. It serves that dictionary through a secure browser UI and API, fails CI on breaking schema changes, and exposes it to coding agents over MCP.
 
