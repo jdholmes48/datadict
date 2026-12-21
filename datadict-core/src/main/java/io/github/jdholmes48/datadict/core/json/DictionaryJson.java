@@ -1,5 +1,7 @@
 package io.github.jdholmes48.datadict.core.json;
 
+import static java.lang.String.format;
+
 import io.github.jdholmes48.datadict.core.model.Classification;
 import io.github.jdholmes48.datadict.core.model.Constraint;
 import io.github.jdholmes48.datadict.core.model.Deprecation;
@@ -66,14 +68,15 @@ public final class DictionaryJson {
       if (!(version instanceof BigDecimal v)
           || v.compareTo(BigDecimal.valueOf(SCHEMA_VERSION)) != 0) {
         throw new IllegalArgumentException(
-            "Unsupported schemaVersion " + version + ", expected " + SCHEMA_VERSION);
+            format("Unsupported schemaVersion %s, expected %d", version, SCHEMA_VERSION));
       }
       return new Dictionary(list(root, "entities", DictionaryJson::readEntity));
     } catch (NullPointerException e) {
       // The model's constructors throw this, named after the component, for missing values.
-      throw new IllegalArgumentException("Invalid dictionary JSON: missing " + e.getMessage(), e);
+      throw new IllegalArgumentException(
+          format("Invalid dictionary JSON: missing %s", e.getMessage()), e);
     } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException("Invalid dictionary JSON: " + e.getMessage(), e);
+      throw new IllegalArgumentException(format("Invalid dictionary JSON: %s", e.getMessage()), e);
     }
   }
 
@@ -212,14 +215,14 @@ public final class DictionaryJson {
     if (value instanceof String s) {
       return s;
     }
-    throw new IllegalArgumentException(name + " must be a string");
+    throw new IllegalArgumentException(format("%s must be a string", name));
   }
 
   private static boolean bool(Map<String, Object> map, String key) {
     return switch (map.get(key)) {
       case null -> false;
       case Boolean b -> b;
-      default -> throw new IllegalArgumentException(key + " must be true or false");
+      default -> throw new IllegalArgumentException(format("%s must be true or false", key));
     };
   }
 
@@ -240,21 +243,21 @@ public final class DictionaryJson {
     List<?> items = array(map, key);
     return items == null
         ? null
-        : items.stream().map(item -> reader.apply(asObject(item, key + " item"))).toList();
+        : items.stream().map(item -> reader.apply(asObject(item, format("%s item", key)))).toList();
   }
 
   private static List<String> strings(Map<String, Object> map, String key) {
     List<?> items = array(map, key);
     return items == null
         ? null
-        : items.stream().map(item -> asString(item, key + " item")).toList();
+        : items.stream().map(item -> asString(item, format("%s item", key))).toList();
   }
 
   private static List<?> array(Map<String, Object> map, String key) {
     return switch (map.get(key)) {
       case null -> null;
       case List<?> items -> items;
-      default -> throw new IllegalArgumentException(key + " must be an array");
+      default -> throw new IllegalArgumentException(format("%s must be an array", key));
     };
   }
 
@@ -265,7 +268,7 @@ public final class DictionaryJson {
     }
     Map<String, Object> value = asObject(raw, key);
     Map<String, String> result = new LinkedHashMap<>();
-    value.forEach((k, v) -> result.put(k, asString(v, key + "." + k)));
+    value.forEach((k, v) -> result.put(k, asString(v, format("%s.%s", key, k))));
     return result;
   }
 
@@ -274,7 +277,7 @@ public final class DictionaryJson {
   }
 
   private static <T> Map<String, Object> orNull(
-          Optional<T> value, Function<T, Map<String, Object>> writer) {
+      Optional<T> value, Function<T, Map<String, Object>> writer) {
     return value.map(writer).orElse(null);
   }
 
@@ -283,6 +286,6 @@ public final class DictionaryJson {
     if (value instanceof Map<?, ?> map) {
       return (Map<String, Object>) map;
     }
-    throw new IllegalArgumentException(name + " must be an object");
+    throw new IllegalArgumentException(format("%s must be an object", name));
   }
 }

@@ -1,5 +1,7 @@
 package io.github.jdholmes48.datadict.core.model;
 
+import static java.lang.String.format;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -12,7 +14,7 @@ final class Checks {
   static String requireText(String value, String name) {
     Objects.requireNonNull(value, name);
     if (value.isBlank()) {
-      throw new IllegalArgumentException(name + " must not be blank");
+      throw new IllegalArgumentException(format("%s must not be blank", name));
     }
     return value;
   }

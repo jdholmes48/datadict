@@ -21,8 +21,8 @@ class DictionaryJsonTest {
   private static String golden() throws IOException {
     try (InputStream in =
         DictionaryJsonTest.class.getResourceAsStream("/json/sample-dictionary.json")) {
-        assert in != null;
-        return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+      assert in != null;
+      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
   }
 

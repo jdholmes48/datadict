@@ -1,5 +1,7 @@
 package io.github.jdholmes48.datadict.core.json;
 
+import static java.lang.String.format;
+
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +27,9 @@ final class JsonWriter {
       case Integer i -> out.append(i);
       case Map<?, ?> map -> object(map, out, indent);
       case List<?> list -> array(list, out, indent);
-      default -> throw new IllegalArgumentException("Unsupported JSON value: " + value.getClass());
+      default ->
+          throw new IllegalArgumentException(
+              format("Unsupported JSON value: %s", value.getClass()));
     }
   }
 

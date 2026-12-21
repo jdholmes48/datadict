@@ -1,5 +1,7 @@
 package io.github.jdholmes48.datadict.core.json;
 
+import static java.lang.String.format;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,7 +45,7 @@ final class JsonParser {
 
   private Object value(int depth) {
     if (depth > MAX_DEPTH) {
-      throw error("Nesting deeper than " + MAX_DEPTH);
+      throw error(format("Nesting deeper than %d", MAX_DEPTH));
     }
     skipWhitespace();
     if (pos >= text.length()) {
@@ -74,7 +76,7 @@ final class JsonParser {
       }
       String key = string();
       if (map.containsKey(key)) {
-        throw error("Duplicate key \"" + key + "\"");
+        throw error(format("Duplicate key \"%s\"", key));
       }
       skipWhitespace();
       expect(':');
@@ -130,7 +132,7 @@ final class JsonParser {
         case 'r' -> out.append('\r');
         case 't' -> out.append('\t');
         case 'u' -> out.append(unicodeEscape());
-        default -> throw error("Invalid escape \\" + escape);
+        default -> throw error(format("Invalid escape \\%s", escape));
       }
     }
   }
@@ -180,11 +182,11 @@ final class JsonParser {
 
   private void expect(char c) {
     if (!consume(c)) {
-      throw error("Expected '" + c + "'");
+      throw error(format("Expected '%s'", c));
     }
   }
 
   private IllegalArgumentException error(String message) {
-    return new IllegalArgumentException(message + " at position " + pos);
+    return new IllegalArgumentException(format("%s at position %d", message, pos));
   }
 }
