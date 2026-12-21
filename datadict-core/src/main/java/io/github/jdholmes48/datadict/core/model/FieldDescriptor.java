@@ -12,7 +12,9 @@ import java.util.regex.Pattern;
  * One field of an entity, including fields nested inside embedded objects and arrays.
  *
  * @param path location of the field in the entity, using dot notation for nesting and {@code []}
- *     for arrays, such as {@code shippingAddress.postalCode} or {@code items[].sku}
+ *     for arrays, such as {@code shippingAddress.postalCode} or {@code items[].sku}. A list of
+ *     scalars has two entries: the list itself, such as {@code tags} of type {@code ARRAY}, and
+ *     {@code tags[]} with the element's type
  * @param storageName the name the store uses for the last path segment, such as {@code _id}
  * @param logicalType the store-independent type
  * @param nativeType the store's own name for the type, or empty
