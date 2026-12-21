@@ -1,5 +1,7 @@
 package io.github.jdholmes48.datadict.core.model;
 
+import static java.lang.String.format;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,7 +48,7 @@ public record FieldDescriptor(
   public FieldDescriptor {
     Checks.requireText(path, "path");
     if (!PATH.matcher(path).matches()) {
-      throw new IllegalArgumentException("Invalid field path: " + path);
+      throw new IllegalArgumentException(format("Invalid field path: %s", path));
     }
     Checks.requireText(storageName, "storageName");
     Objects.requireNonNull(logicalType, "logicalType");

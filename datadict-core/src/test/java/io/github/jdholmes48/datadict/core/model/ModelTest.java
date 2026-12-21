@@ -125,6 +125,16 @@ class ModelTest {
   }
 
   @Test
+  void sortsEntitiesByName() {
+    Dictionary dictionary =
+        new Dictionary(List.of(entity("Product", List.of()), entity("Customer", List.of())));
+
+    assertThat(dictionary.entities())
+        .extracting(EntityDescriptor::name)
+        .containsExactly("Customer", "Product");
+  }
+
+  @Test
   void rejectsDuplicateEntityNames() {
     assertThatThrownBy(
             () -> new Dictionary(List.of(entity("Order", List.of()), entity("Order", List.of()))))

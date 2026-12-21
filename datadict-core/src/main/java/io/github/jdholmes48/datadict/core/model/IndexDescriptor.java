@@ -1,5 +1,7 @@
 package io.github.jdholmes48.datadict.core.model;
 
+import static java.lang.String.format;
+
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +26,7 @@ public record IndexDescriptor(
     Checks.requireText(name, "name");
     fieldPaths = Checks.copy(fieldPaths);
     if (fieldPaths.isEmpty()) {
-      throw new IllegalArgumentException("Index " + name + " must cover at least one field");
+      throw new IllegalArgumentException(format("Index %s must cover at least one field", name));
     }
     dialectAttributes = Checks.copy(dialectAttributes);
   }

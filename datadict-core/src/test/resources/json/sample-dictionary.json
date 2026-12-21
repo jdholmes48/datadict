@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "name": "Customer",
+      "storageName": "customers",
+      "description": "",
+      "deprecation": {
+        "reason": "",
+        "since": ""
+      },
+      "source": null,
+      "fields": [
+        {
+          "path": "email",
+          "storageName": "email",
+          "logicalType": "STRING",
+          "nativeType": "String",
+          "required": true,
+          "classification": "PII",
+          "description": "The email.",
+          "constraints": [
+            {
+              "kind": "Email",
+              "parameters": {}
+            }
+          ],
+          "deprecation": null,
+          "source": {
+            "typeName": "com.example.shop.Customer",
+            "memberName": "email"
+          },
+          "dialectAttributes": {}
+        }
+      ],
+      "indexes": [],
+      "relationships": [],
+      "dialectAttributes": {}
+    },
+    {
+      "name": "Order",
+      "storageName": "orders",
+      "description": "A customer's order. Quotes \"and\" back\\slashes,\ttabs and ünïcödé.",
+      "deprecation": null,
+      "source": {
+        "typeName": "com.example.shop.Order",
+        "memberName": ""
+      },
+      "fields": [
+        {
+          "path": "id",
+          "storageName": "_id",
+          "logicalType": "ID",
+          "nativeType": "String",
+          "required": true,
+          "classification": "NONE",
+          "description": "The id.",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "com.example.shop.Order",
+            "memberName": "_id"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "shippingAddress.postalCode",
+          "storageName": "postalCode",
+          "logicalType": "STRING",
+          "nativeType": "String",
+          "required": false,
+          "classification": "PII",
+          "description": "The shippingAddress.postalCode.",
+          "constraints": [
+            {
+              "kind": "Size",
+              "parameters": {
+                "max": "10",
+                "min": "3"
+              }
+            }
+          ],
+          "deprecation": null,
+          "source": {
+            "typeName": "com.example.shop.Order",
+            "memberName": "postalCode"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "items[].sku",
+          "storageName": "sku",
+          "logicalType": "STRING",
+          "nativeType": "String",
+          "required": true,
+          "classification": "NONE",
+          "description": "The items[].sku.",
+          "constraints": [
+            {
+              "kind": "NotBlank",
+              "parameters": {}
+            }
+          ],
+          "deprecation": null,
+          "source": {
+            "typeName": "com.example.shop.Order",
+            "memberName": "sku"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "customerId",
+          "storageName": "customerId",
+          "logicalType": "REFERENCE",
+          "nativeType": "ObjectId",
+          "required": true,
+          "classification": "NONE",
+          "description": "",
+          "constraints": [],
+          "deprecation": {
+            "reason": "Use customer",
+            "since": "0.2"
+          },
+          "source": null,
+          "dialectAttributes": {
+            "dbref": "false"
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sku_idx",
+          "fieldPaths": [
+            "items[].sku"
+          ],
+          "unique": false,
+          "dialectAttributes": {
+            "direction": "1",
+            "sparse": "true"
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "fieldPath": "customerId",
+          "targetEntity": "Customer",
+          "dialectAttributes": {}
+        }
+      ],
+      "dialectAttributes": {
+        "capped": "false",
+        "collation": "en"
+      }
+    }
+  ]
+}
