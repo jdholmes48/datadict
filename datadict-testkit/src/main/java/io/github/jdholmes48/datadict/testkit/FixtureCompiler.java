@@ -25,8 +25,11 @@ import javax.tools.ToolProvider;
 /**
  * Compiles fixture sources in memory and hands every top-level type to a dialect while the
  * compiler's elements are still valid.
+ *
+ * <p>Used by {@link MappingDialectContractTest}, and by dialect modules' own tests for behavior
+ * that is specific to one store and so not part of the shared contract.
  */
-final class FixtureCompiler {
+public final class FixtureCompiler {
 
   /**
    * What the dialect produced.
@@ -36,7 +39,7 @@ final class FixtureCompiler {
    * @param errors errors the dialect reported
    * @param warnings warnings the dialect reported
    */
-  record Result(
+  public record Result(
       Set<String> supported,
       Map<String, EntityDescriptor> entities,
       List<String> errors,
@@ -47,10 +50,12 @@ final class FixtureCompiler {
   /**
    * Compiles the sources with the test's classpath and describes every supported type.
    *
+   * @param dialect the dialect under test
    * @param sources source text by qualified class name
+   * @return what the dialect produced
    * @throws AssertionError if the sources do not compile
    */
-  static Result compile(MappingDialect dialect, Map<String, String> sources) {
+  public static Result compile(MappingDialect dialect, Map<String, String> sources) {
     JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
     if (compiler == null) {
       throw new IllegalStateException("No Java compiler found: run the tests on a JDK, not a JRE");

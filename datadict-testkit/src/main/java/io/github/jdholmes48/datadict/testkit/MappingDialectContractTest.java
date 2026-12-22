@@ -10,6 +10,7 @@ import io.github.jdholmes48.datadict.core.model.Constraint;
 import io.github.jdholmes48.datadict.core.model.EntityDescriptor;
 import io.github.jdholmes48.datadict.core.model.FieldDescriptor;
 import io.github.jdholmes48.datadict.core.model.LogicalType;
+import io.github.jdholmes48.datadict.core.model.SourceLocation;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -235,6 +236,32 @@ public abstract class MappingDialectContractTest {
     assertThat(name.constraints()).extracting(Constraint::kind).containsExactly("NotNull");
     assertThat(name.required()).isTrue();
     assertThat(field(entity("Product"), "price").required()).isFalse();
+  }
+
+  /** Superclass fields come first, then fields in declaration order. */
+  @Test
+  public void keepsFieldOrder() {
+    assertThat(entity("Invoice").fields())
+        .extracting(FieldDescriptor::path)
+        .containsExactly("id", "createdAt", "total");
+    assertThat(entity("Product").fields())
+        .extracting(FieldDescriptor::path)
+        .containsExactly("id", "name", "price", "stock", "active", "createdAt", "releaseDate");
+  }
+
+  /**
+   * Entities and fields carry where they were declared, so messages can point at the source.
+   * Inherited and embedded fields name the class that declares them.
+   */
+  @Test
+  public void recordsSourceLocations() {
+    assertThat(entity("Product").source()).contains(SourceLocation.ofType("fixtures.Product"));
+    assertThat(field(entity("Product"), "name").source())
+        .contains(new SourceLocation("fixtures.Product", "name"));
+    assertThat(field(entity("Invoice"), "id").source())
+        .contains(new SourceLocation("fixtures.BaseEntity", "id"));
+    assertThat(field(entity("Customer"), "shippingAddress.street").source())
+        .contains(new SourceLocation("fixtures.Address", "street"));
   }
 
   /** Valid fixtures produce no errors. */
