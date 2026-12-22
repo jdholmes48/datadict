@@ -82,12 +82,17 @@ final class ReferenceDialect implements MappingDialect {
         if (!field.getModifiers().contains(Modifier.STATIC)
             && annotation(field, IGNORE).isEmpty()) {
           String name = field.getSimpleName().toString();
-          addField(field, field.asType(), prefix + name, value(field, STORED).orElse(name));
+          addField(type, field, field.asType(), prefix + name, value(field, STORED).orElse(name));
         }
       }
     }
 
-    private void addField(VariableElement field, TypeMirror type, String path, String storageName) {
+    private void addField(
+        TypeElement declaring,
+        VariableElement field,
+        TypeMirror type,
+        String path,
+        String storageName) {
       LogicalType logicalType =
           annotation(field, ID).isPresent()
               ? LogicalType.ID
@@ -104,23 +109,27 @@ final class ReferenceDialect implements MappingDialect {
               context.javadoc(field),
               constraints,
               Optional.empty(),
-              Optional.empty(),
+              Optional.of(
+                  new SourceLocation(
+                      declaring.getQualifiedName().toString(), field.getSimpleName().toString())),
               Map.of()));
       switch (logicalType) {
         case REFERENCE ->
             relationships.add(
                 new Relationship(path, element(type).getSimpleName().toString(), Map.of()));
         case OBJECT -> addFields(element(type), path + ".");
-        case ARRAY -> addElement(field, ((DeclaredType) type).getTypeArguments().getFirst(), path);
+        case ARRAY ->
+            addElement(declaring, field, ((DeclaredType) type).getTypeArguments().getFirst(), path);
         default -> {}
       }
     }
 
-    private void addElement(VariableElement field, TypeMirror elementType, String path) {
+    private void addElement(
+        TypeElement declaring, VariableElement field, TypeMirror elementType, String path) {
       if (logicalType(elementType) == LogicalType.OBJECT) {
         addFields(element(elementType), path + "[].");
       } else {
-        addField(field, elementType, path + "[]", field.getSimpleName().toString());
+        addField(declaring, field, elementType, path + "[]", field.getSimpleName().toString());
       }
     }
   }

@@ -24,5 +24,11 @@
       <artifactId>datadict-testkit</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Test only: fixtures compile against the real annotations; the dialect matches them by name. -->
+    <dependency>
+      <groupId>org.springframework.data</groupId>
+      <artifactId>spring-data-mongodb</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>

@@ -69,6 +69,7 @@
     <assertj.version>3.27.7</assertj.version>
     <archunit.version>1.5.1</archunit.version>
     <jakarta-validation.version>3.1.1</jakarta-validation.version>
+    <spring-data-mongodb.version>5.2.1</spring-data-mongodb.version>
     <errorprone.version>2.54.0</errorprone.version>
 
     <!-- Plugin versions -->
@@ -129,6 +130,11 @@
         <groupId>jakarta.validation</groupId>
         <artifactId>jakarta.validation-api</artifactId>
         <version>${jakarta-validation.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.data</groupId>
+        <artifactId>spring-data-mongodb</artifactId>
+        <version>${spring-data-mongodb.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
