@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
 
 import io.github.jdholmes48.datadict.core.MappingDialect;
+import io.github.jdholmes48.datadict.core.model.Constraint;
 import io.github.jdholmes48.datadict.core.model.EntityDescriptor;
 import io.github.jdholmes48.datadict.core.model.FieldDescriptor;
 import io.github.jdholmes48.datadict.core.model.LogicalType;
@@ -30,8 +31,9 @@ import org.junit.jupiter.api.TestInstance;
  * <ul>
  *   <li>{@code Product}, an entity stored as {@code products}, with the class Javadoc "A product
  *       for sale." Fields: {@code String id} (the identifier), {@code String name} with the Javadoc
- *       "Display name.", {@code BigDecimal price}, {@code int stock}, {@code boolean active},
- *       {@code Instant createdAt} and {@code LocalDate releaseDate}.
+ *       "Display name." and Jakarta Validation's {@code @NotNull}, {@code BigDecimal price}, {@code
+ *       int stock}, {@code boolean active}, {@code Instant createdAt} and {@code LocalDate
+ *       releaseDate}.
  *   <li>{@code Customer}, an entity stored as {@code customers}. Fields: {@code String id} (the
  *       identifier); {@code String email} stored as {@code email_address}; {@code Address
  *       shippingAddress}, embedded; {@code String displayName}, excluded from storage with the
@@ -223,6 +225,16 @@ public abstract class MappingDialectContractTest {
     assertThat(product.description()).isEqualTo("A product for sale.");
     assertThat(field(product, "name").description()).isEqualTo("Display name.");
     assertThat(field(product, "price").description()).isEmpty();
+  }
+
+  /** Constraints come from the shared reader, and {@code @NotNull} makes a field required. */
+  @Test
+  public void readsConstraintsAndRequiredness() {
+    FieldDescriptor name = field(entity("Product"), "name");
+
+    assertThat(name.constraints()).extracting(Constraint::kind).containsExactly("NotNull");
+    assertThat(name.required()).isTrue();
+    assertThat(field(entity("Product"), "price").required()).isFalse();
   }
 
   /** Valid fixtures produce no errors. */

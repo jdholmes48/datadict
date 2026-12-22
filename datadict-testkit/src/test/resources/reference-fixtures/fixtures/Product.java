@@ -1,5 +1,6 @@
 package fixtures;
 
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -12,7 +13,7 @@ public class Product {
   @Id String id;
 
   /** Display name. */
-  String name;
+  @NotNull String name;
 
   BigDecimal price;
   int stock;

@@ -4,6 +4,7 @@ import static java.lang.String.format;
 
 import io.github.jdholmes48.datadict.core.DialectContext;
 import io.github.jdholmes48.datadict.core.model.Constraint;
+import io.github.jdholmes48.datadict.core.validation.ConstraintReader;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.processing.ProcessingEnvironment;
@@ -43,8 +44,7 @@ final class CollectingDialectContext implements DialectContext {
 
   @Override
   public List<Constraint> constraints(Element element) {
-    // shortcut: no constraints until the shared Jakarta Validation reader lands in #8; use it then.
-    return List.of();
+    return ConstraintReader.read(element);
   }
 
   @Override

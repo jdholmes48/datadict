@@ -30,5 +30,11 @@
       <artifactId>assertj-core</artifactId>
       <scope>compile</scope>
     </dependency>
+    <!-- Compile scope: the contract's fixtures use @NotNull, so dialect tests need it on their classpath. -->
+    <dependency>
+      <groupId>jakarta.validation</groupId>
+      <artifactId>jakarta.validation-api</artifactId>
+      <scope>compile</scope>
+    </dependency>
   </dependencies>
 </project>

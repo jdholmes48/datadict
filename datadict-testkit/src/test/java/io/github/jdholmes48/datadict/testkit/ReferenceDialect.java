@@ -3,11 +3,13 @@ package io.github.jdholmes48.datadict.testkit;
 import io.github.jdholmes48.datadict.core.DialectContext;
 import io.github.jdholmes48.datadict.core.MappingDialect;
 import io.github.jdholmes48.datadict.core.model.Classification;
+import io.github.jdholmes48.datadict.core.model.Constraint;
 import io.github.jdholmes48.datadict.core.model.EntityDescriptor;
 import io.github.jdholmes48.datadict.core.model.FieldDescriptor;
 import io.github.jdholmes48.datadict.core.model.LogicalType;
 import io.github.jdholmes48.datadict.core.model.Relationship;
 import io.github.jdholmes48.datadict.core.model.SourceLocation;
+import io.github.jdholmes48.datadict.core.validation.ConstraintReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -90,16 +92,17 @@ final class ReferenceDialect implements MappingDialect {
           annotation(field, ID).isPresent()
               ? LogicalType.ID
               : annotation(field, REF).isPresent() ? LogicalType.REFERENCE : logicalType(type);
+      List<Constraint> constraints = context.constraints(field);
       fields.add(
           new FieldDescriptor(
               path,
               storageName,
               logicalType,
               type.toString(),
-              false,
+              ConstraintReader.required(constraints),
               Classification.NONE,
               context.javadoc(field),
-              context.constraints(field),
+              constraints,
               Optional.empty(),
               Optional.empty(),
               Map.of()));
