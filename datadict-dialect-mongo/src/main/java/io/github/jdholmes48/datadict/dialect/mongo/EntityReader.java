@@ -171,6 +171,10 @@ final class EntityReader {
             ConstraintReader.required(constraints),
             Classification.NONE,
             value.isElement() ? "" : context.javadoc(field),
+            "",
+            "",
+            false,
+            "",
             constraints,
             Optional.empty(),
             Optional.of(

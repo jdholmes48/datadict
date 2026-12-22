@@ -9,10 +9,12 @@ import java.util.List;
  * The data dictionary of one application: every persisted entity. The annotation processor builds
  * it and writes it as {@code META-INF/datadict/data-dictionary.json}.
  *
+ * @param service the name of the application, or empty when the build does not set it
+ * @param version the application version, or empty when the build does not set it
  * @param entities the entities, sorted by name so that output does not depend on compile order;
  *     names must be unique
  */
-public record Dictionary(List<EntityDescriptor> entities) {
+public record Dictionary(String service, String version, List<EntityDescriptor> entities) {
 
   /**
    * Validates the components, copies collections and sorts entities by name.
@@ -20,6 +22,8 @@ public record Dictionary(List<EntityDescriptor> entities) {
    * @throws IllegalArgumentException if two entities share a name
    */
   public Dictionary {
+    service = Checks.orEmpty(service);
+    version = Checks.orEmpty(version);
     entities =
         Checks.copy(entities).stream()
             .sorted(Comparator.comparing(EntityDescriptor::name))

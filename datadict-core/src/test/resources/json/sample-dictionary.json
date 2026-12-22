@@ -1,10 +1,13 @@
 {
   "schemaVersion": 1,
+  "service": "shop",
+  "version": "1.2.0",
   "entities": [
     {
       "name": "Customer",
       "storageName": "customers",
       "description": "",
+      "owner": "",
       "deprecation": {
         "reason": "",
         "since": ""
@@ -19,6 +22,10 @@
           "required": true,
           "classification": "PII",
           "description": "The email.",
+          "owner": "privacy-team",
+          "example": "fake-value",
+          "internal": false,
+          "since": "",
           "constraints": [
             {
               "kind": "Email",
@@ -41,6 +48,7 @@
       "name": "Order",
       "storageName": "orders",
       "description": "A customer's order. Quotes \"and\" back\\slashes,\ttabs and ünïcödé.",
+      "owner": "orders-team",
       "deprecation": null,
       "source": {
         "typeName": "com.example.shop.Order",
@@ -55,6 +63,10 @@
           "required": true,
           "classification": "NONE",
           "description": "The id.",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
           "constraints": [],
           "deprecation": null,
           "source": {
@@ -71,6 +83,10 @@
           "required": false,
           "classification": "PII",
           "description": "The shippingAddress.postalCode.",
+          "owner": "privacy-team",
+          "example": "fake-value",
+          "internal": false,
+          "since": "",
           "constraints": [
             {
               "kind": "Size",
@@ -95,6 +111,10 @@
           "required": true,
           "classification": "NONE",
           "description": "The items[].sku.",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
           "constraints": [
             {
               "kind": "NotBlank",
@@ -116,6 +136,10 @@
           "required": true,
           "classification": "NONE",
           "description": "",
+          "owner": "",
+          "example": "",
+          "internal": true,
+          "since": "0.1",
           "constraints": [],
           "deprecation": {
             "reason": "Use customer",

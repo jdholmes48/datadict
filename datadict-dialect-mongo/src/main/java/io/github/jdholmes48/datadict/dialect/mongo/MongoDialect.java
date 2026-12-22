@@ -42,6 +42,7 @@ public final class MongoDialect implements MappingDialect {
         type.getSimpleName().toString(),
         collection(type, context),
         context.javadoc(type),
+        "",
         reader.fields(),
         reader.indexes(),
         reader.relationships(),

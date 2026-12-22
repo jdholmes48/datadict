@@ -21,6 +21,11 @@ import java.util.regex.Pattern;
  * @param required whether every stored entity must have a value
  * @param classification how sensitive the data is
  * @param description human-readable description, usually from Javadoc, or empty
+ * @param owner the team or person responsible for the field's data, or empty to inherit the
+ *     entity's
+ * @param example an illustrative, obviously fake value, or empty; never print it in messages
+ * @param internal whether the field is an implementation detail, hidden from restricted views
+ * @param since the application version that added the field, or empty
  * @param constraints rules the values must satisfy
  * @param deprecation present when the field is deprecated
  * @param source where the field was declared, when known
@@ -34,6 +39,10 @@ public record FieldDescriptor(
     boolean required,
     Classification classification,
     String description,
+    String owner,
+    String example,
+    boolean internal,
+    String since,
     List<Constraint> constraints,
     Optional<Deprecation> deprecation,
     Optional<SourceLocation> source,
@@ -57,6 +66,9 @@ public record FieldDescriptor(
     nativeType = Checks.orEmpty(nativeType);
     classification = classification == null ? Classification.NONE : classification;
     description = Checks.orEmpty(description);
+    owner = Checks.orEmpty(owner);
+    example = Checks.orEmpty(example);
+    since = Checks.orEmpty(since);
     constraints = Checks.copy(constraints);
     Objects.requireNonNull(deprecation, "deprecation");
     Objects.requireNonNull(source, "source");

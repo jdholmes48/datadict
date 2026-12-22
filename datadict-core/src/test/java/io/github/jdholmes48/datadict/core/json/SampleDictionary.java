@@ -20,7 +20,7 @@ final class SampleDictionary {
   private SampleDictionary() {}
 
   static Dictionary create() {
-    return new Dictionary(List.of(order(), customer()));
+    return new Dictionary("shop", "1.2.0", List.of(order(), customer()));
   }
 
   static EntityDescriptor order() {
@@ -28,6 +28,7 @@ final class SampleDictionary {
         "Order",
         "orders",
         "A customer's order. Quotes \"and\" back\\slashes,\ttabs and ünïcödé.",
+        "orders-team",
         List.of(
             field("Order", "id", "_id", LogicalType.ID, true, Classification.NONE, List.of()),
             field(
@@ -54,6 +55,10 @@ final class SampleDictionary {
                 true,
                 Classification.NONE,
                 "",
+                "",
+                "",
+                true,
+                "0.1",
                 List.of(),
                 Optional.of(new Deprecation("Use customer", "0.2")),
                 Optional.empty(),
@@ -74,6 +79,7 @@ final class SampleDictionary {
     return new EntityDescriptor(
         "Customer",
         "customers",
+        "",
         "",
         List.of(
             field(
@@ -107,6 +113,10 @@ final class SampleDictionary {
         required,
         classification,
         "The " + path + ".",
+        classification == Classification.PII ? "privacy-team" : "",
+        classification == Classification.PII ? "fake-value" : "",
+        false,
+        "",
         constraints,
         Optional.empty(),
         Optional.of(new SourceLocation("com.example.shop." + owner, storageName)),

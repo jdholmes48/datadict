@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "service": "shop",
+  "version": "1.4.0",
+  "entities": [
+    {
+      "name": "Customer",
+      "storageName": "customers",
+      "description": "Someone who buys from the shop.",
+      "owner": "customers-team",
+      "deprecation": null,
+      "source": {
+        "typeName": "shop.Customer",
+        "memberName": ""
+      },
+      "fields": [
+        {
+          "path": "id",
+          "storageName": "_id",
+          "logicalType": "ID",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "NONE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Customer",
+            "memberName": "id"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "email",
+          "storageName": "email",
+          "logicalType": "STRING",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "PII",
+          "description": "How to reach the customer & send receipts.",
+          "owner": "privacy-team",
+          "example": "someone@example.com",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Customer",
+            "memberName": "email"
+          },
+          "dialectAttributes": {}
+        }
+      ],
+      "indexes": [
+        {
+          "name": "email",
+          "fieldPaths": [
+            "email"
+          ],
+          "unique": true,
+          "dialectAttributes": {}
+        }
+      ],
+      "relationships": [],
+      "dialectAttributes": {}
+    },
+    {
+      "name": "Order",
+      "storageName": "orders",
+      "description": "A customer's order, from checkout to delivery.\n\nTotals are in the currency of the shop.",
+      "owner": "orders-team",
+      "deprecation": null,
+      "source": {
+        "typeName": "shop.Order",
+        "memberName": ""
+      },
+      "fields": [
+        {
+          "path": "id",
+          "storageName": "_id",
+          "logicalType": "ID",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "NONE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Order",
+            "memberName": "id"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "placedAt",
+          "storageName": "placedAt",
+          "logicalType": "TIMESTAMP",
+          "nativeType": "java.time.Instant",
+          "required": false,
+          "classification": "NONE",
+          "description": "When the customer placed the order.",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Order",
+            "memberName": "placedAt"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "shippingAddress",
+          "storageName": "shippingAddress",
+          "logicalType": "OBJECT",
+          "nativeType": "shop.Address",
+          "required": false,
+          "classification": "PII",
+          "description": "Where the parcel goes.",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Order",
+            "memberName": "shippingAddress"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "shippingAddress.street",
+          "storageName": "street",
+          "logicalType": "STRING",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "PII",
+          "description": "Street and house number.",
+          "owner": "",
+          "example": "1 Example Street",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Address",
+            "memberName": "street"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "shippingAddress.postalCode",
+          "storageName": "postalCode",
+          "logicalType": "STRING",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "PII",
+          "description": "Inherits PII from the field that holds the address.",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Address",
+            "memberName": "postalCode"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "items",
+          "storageName": "items",
+          "logicalType": "ARRAY",
+          "nativeType": "java.util.List<shop.OrderItem>",
+          "required": false,
+          "classification": "NONE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Order",
+            "memberName": "items"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "items[].sku",
+          "storageName": "sku",
+          "logicalType": "STRING",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "NONE",
+          "description": "The product's stock keeping unit, see Catalog.Product.sku.",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.OrderItem",
+            "memberName": "sku"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "items[].quantity",
+          "storageName": "quantity",
+          "logicalType": "INTEGER",
+          "nativeType": "int",
+          "required": false,
+          "classification": "NONE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.OrderItem",
+            "memberName": "quantity"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "couponCodes",
+          "storageName": "couponCodes",
+          "logicalType": "ARRAY",
+          "nativeType": "java.util.List<java.lang.String>",
+          "required": false,
+          "classification": "SENSITIVE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "1.2",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Order",
+            "memberName": "couponCodes"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "couponCodes[]",
+          "storageName": "couponCodes",
+          "logicalType": "STRING",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "SENSITIVE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Order",
+            "memberName": "couponCodes"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "riskScore",
+          "storageName": "riskScore",
+          "logicalType": "STRING",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "NONE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": true,
+          "since": "1.4",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Order",
+            "memberName": "riskScore"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "customer",
+          "storageName": "customer",
+          "logicalType": "REFERENCE",
+          "nativeType": "shop.Customer",
+          "required": false,
+          "classification": "NONE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Order",
+            "memberName": "customer"
+          },
+          "dialectAttributes": {}
+        }
+      ],
+      "indexes": [],
+      "relationships": [
+        {
+          "fieldPath": "customer",
+          "targetEntity": "Customer",
+          "dialectAttributes": {
+            "annotation": "DBRef"
+          }
+        }
+      ],
+      "dialectAttributes": {}
+    },
+    {
+      "name": "Product",
+      "storageName": "products",
+      "description": "Something the shop sells.",
+      "owner": "",
+      "deprecation": null,
+      "source": {
+        "typeName": "shop.Catalog.Product",
+        "memberName": ""
+      },
+      "fields": [
+        {
+          "path": "id",
+          "storageName": "_id",
+          "logicalType": "ID",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "NONE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Catalog.Product",
+            "memberName": "id"
+          },
+          "dialectAttributes": {}
+        },
+        {
+          "path": "sku",
+          "storageName": "sku",
+          "logicalType": "STRING",
+          "nativeType": "java.lang.String",
+          "required": false,
+          "classification": "NONE",
+          "description": "",
+          "owner": "",
+          "example": "",
+          "internal": false,
+          "since": "",
+          "constraints": [],
+          "deprecation": null,
+          "source": {
+            "typeName": "shop.Catalog.Product",
+            "memberName": "sku"
+          },
+          "dialectAttributes": {}
+        }
+      ],
+      "indexes": [],
+      "relationships": [],
+      "dialectAttributes": {}
+    }
+  ]
+}
