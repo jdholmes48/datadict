@@ -107,6 +107,22 @@ class DataDictProcessorTest {
   }
 
   @Test
+  void reportsDialectFailuresInSupportsWithoutAStackTrace() {
+    Compilation compilation =
+        compile(
+            List.of("-Adatadict.service=shop"),
+            List.of(),
+            Map.of("shop.Fragile", "package shop; class Fragile {}"));
+
+    assertThat(compilation.errors())
+        .singleElement()
+        .asString()
+        .contains("the broken dialect failed on this type")
+        .contains("bug in supports")
+        .doesNotContain("\tat ");
+  }
+
+  @Test
   void reportsTypesThatSeveralDialectsSupport() {
     Compilation compilation =
         compile(

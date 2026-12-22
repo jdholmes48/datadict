@@ -7,7 +7,8 @@ import javax.lang.model.element.TypeElement;
 
 /**
  * A dialect with a bug, to check that the processor reports it without a stack trace. Registered
- * for tests only; it claims nothing but classes named {@code Broken}.
+ * for tests only; it claims nothing but classes named {@code Broken}, and fails to decide on
+ * classes named {@code Fragile}.
  */
 public final class BrokenDialect implements MappingDialect {
 
@@ -18,6 +19,9 @@ public final class BrokenDialect implements MappingDialect {
 
   @Override
   public boolean supports(TypeElement type) {
+    if (type.getSimpleName().contentEquals("Fragile")) {
+      throw new IllegalStateException("bug in supports");
+    }
     return type.getSimpleName().contentEquals("Broken");
   }
 

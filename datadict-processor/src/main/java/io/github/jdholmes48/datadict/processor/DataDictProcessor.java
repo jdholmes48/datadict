@@ -125,7 +125,17 @@ public final class DataDictProcessor extends AbstractProcessor {
   }
 
   private void describe(TypeElement type) {
-    List<MappingDialect> supporting = dialects.stream().filter(d -> d.supports(type)).toList();
+    List<MappingDialect> supporting = new ArrayList<>();
+    for (MappingDialect dialect : dialects) {
+      try {
+        if (dialect.supports(type)) {
+          supporting.add(dialect);
+        }
+      } catch (RuntimeException e) {
+        reportFailure(dialect, e, type);
+        return;
+      }
+    }
     if (supporting.isEmpty()) {
       return;
     }
@@ -144,14 +154,7 @@ public final class DataDictProcessor extends AbstractProcessor {
     try {
       entity = Metadata.apply(dialect.describe(type, context), type, processingEnv);
     } catch (RuntimeException e) {
-      // The user cannot fix a dialect bug, but a stack trace in their build helps nobody.
-      messager.printMessage(
-          Diagnostic.Kind.ERROR,
-          format(
-              "datadict: the %s dialect failed on this type (%s); please report it as a"
-                  + " datadict bug",
-              dialect.id(), e),
-          type);
+      reportFailure(dialect, e, type);
       return;
     }
     TypeElement clash = typesByEntityName.putIfAbsent(entity.name(), type);
@@ -165,6 +168,16 @@ public final class DataDictProcessor extends AbstractProcessor {
       return;
     }
     entities.put(entity.name(), entity);
+  }
+
+  /** The user cannot fix a dialect bug, but a stack trace in their build helps nobody. */
+  private void reportFailure(MappingDialect dialect, RuntimeException e, TypeElement type) {
+    messager.printMessage(
+        Diagnostic.Kind.ERROR,
+        format(
+            "datadict: the %s dialect failed on this type (%s); please report it as a datadict bug",
+            dialect.id(), e),
+        type);
   }
 
   private void write() {
