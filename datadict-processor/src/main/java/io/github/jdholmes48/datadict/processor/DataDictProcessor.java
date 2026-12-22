@@ -5,6 +5,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import io.github.jdholmes48.datadict.core.MappingDialect;
 import io.github.jdholmes48.datadict.core.json.DictionaryJson;
+import io.github.jdholmes48.datadict.core.lint.ExampleLinter;
+import io.github.jdholmes48.datadict.core.lint.ExampleRule;
 import io.github.jdholmes48.datadict.core.model.Dictionary;
 import io.github.jdholmes48.datadict.core.model.EntityDescriptor;
 import java.io.IOException;
@@ -12,6 +14,7 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +43,8 @@ import javax.tools.StandardLocation;
  * {@code @DataField} metadata into the result, and writes the dictionary once compilation is over.
  *
  * <p>Options, passed as {@code -A<name>=<value>}: {@value #SERVICE_OPTION} names the application
- * and {@value #VERSION_OPTION} gives its version. Both are empty when not set.
+ * and {@value #VERSION_OPTION} gives its version; both are empty when not set. {@value
+ * #LINT_OPTION} set to {@code warn} reports real-looking examples as warnings instead of errors.
  */
 public final class DataDictProcessor extends AbstractProcessor {
 
@@ -50,6 +54,12 @@ public final class DataDictProcessor extends AbstractProcessor {
   /** The processor option that gives the application's version. */
   public static final String VERSION_OPTION = "datadict.version";
 
+  /**
+   * The processor option that sets how real-looking {@code @DataField(example)} values are
+   * reported: {@code error}, the default, or {@code warn}.
+   */
+  public static final String LINT_OPTION = "datadict.lint.examples";
+
   static final String RESOURCE = "META-INF/datadict/data-dictionary.json";
 
   private final Map<String, EntityDescriptor> entities = new LinkedHashMap<>();
@@ -57,6 +67,8 @@ public final class DataDictProcessor extends AbstractProcessor {
   private List<MappingDialect> dialects = List.of();
   private ProcessorContext context;
   private Messager messager;
+  private Diagnostic.Kind lintKind = Diagnostic.Kind.ERROR;
+  private final Set<Element> linted = new HashSet<>();
 
   /** Creates the processor; called by the compiler. */
   public DataDictProcessor() {}
@@ -66,6 +78,17 @@ public final class DataDictProcessor extends AbstractProcessor {
     super.init(environment);
     messager = environment.getMessager();
     context = new ProcessorContext(environment);
+    String lint = environment.getOptions().getOrDefault(LINT_OPTION, "error");
+    switch (lint) {
+      case "error" -> lintKind = Diagnostic.Kind.ERROR;
+      case "warn" -> lintKind = Diagnostic.Kind.WARNING;
+      default ->
+          messager.printMessage(
+              Diagnostic.Kind.WARNING,
+              format(
+                  "datadict: -A%s=%s is not error or warn, so examples are checked as errors",
+                  LINT_OPTION, lint));
+    }
     try {
       dialects =
           ServiceLoader.load(MappingDialect.class, getClass().getClassLoader()).stream()
@@ -92,7 +115,7 @@ public final class DataDictProcessor extends AbstractProcessor {
 
   @Override
   public Set<String> getSupportedOptions() {
-    return Set.of(SERVICE_OPTION, VERSION_OPTION);
+    return Set.of(SERVICE_OPTION, VERSION_OPTION, LINT_OPTION);
   }
 
   @Override
@@ -152,7 +175,7 @@ public final class DataDictProcessor extends AbstractProcessor {
     MappingDialect dialect = supporting.getFirst();
     EntityDescriptor entity;
     try {
-      entity = Metadata.apply(dialect.describe(type, context), type, processingEnv);
+      entity = Metadata.apply(dialect.describe(type, context), type, processingEnv, this::lint);
     } catch (RuntimeException e) {
       reportFailure(dialect, e, type);
       return;
@@ -168,6 +191,28 @@ public final class DataDictProcessor extends AbstractProcessor {
       return;
     }
     entities.put(entity.name(), entity);
+  }
+
+  /**
+   * Reports each rule an example breaks, once per member even when the member is embedded in
+   * several places. The message names the rule, never the value.
+   */
+  private void lint(Element member, String example) {
+    if (!linted.add(member)) {
+      return;
+    }
+    for (ExampleRule rule : ExampleLinter.check(example)) {
+      String downgrade =
+          lintKind == Diagnostic.Kind.ERROR
+              ? format(", or pass -A%s=warn to report this as a warning", LINT_OPTION)
+              : "";
+      messager.printMessage(
+          lintKind,
+          format(
+              "datadict: the example looks like %s; %s%s",
+              rule.description(), rule.advice(), downgrade),
+          member);
+    }
   }
 
   /** The user cannot fix a dialect bug, but a stack trace in their build helps nobody. */

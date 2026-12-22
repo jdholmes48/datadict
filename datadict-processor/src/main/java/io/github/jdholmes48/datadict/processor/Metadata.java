@@ -9,6 +9,7 @@ import io.github.jdholmes48.datadict.core.model.SourceLocation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
@@ -22,17 +23,28 @@ final class Metadata {
 
   private Metadata() {}
 
+  /**
+   * Merges the annotations into an entity.
+   *
+   * @param examples called with each annotated member and its non-blank example, for linting
+   */
   static EntityDescriptor apply(
-      EntityDescriptor entity, TypeElement type, ProcessingEnvironment environment) {
+      EntityDescriptor entity,
+      TypeElement type,
+      ProcessingEnvironment environment,
+      BiConsumer<Element, String> examples) {
     List<FieldDescriptor> fields = new ArrayList<>();
     for (FieldDescriptor field : entity.fields()) {
-      fields.add(
-          field
-              .source()
-              .flatMap(source -> member(source, environment))
-              .map(member -> member.getAnnotation(DataField.class))
-              .map(annotation -> apply(field, annotation))
-              .orElse(field));
+      Optional<Element> member = field.source().flatMap(source -> member(source, environment));
+      DataField annotation = member.map(m -> m.getAnnotation(DataField.class)).orElse(null);
+      if (annotation == null) {
+        fields.add(field);
+        continue;
+      }
+      if (!annotation.example().isBlank()) {
+        examples.accept(member.get(), annotation.example());
+      }
+      fields.add(apply(field, annotation));
     }
     fields = inherit(fields);
     DataEntity annotation = type.getAnnotation(DataEntity.class);

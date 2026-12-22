@@ -56,8 +56,24 @@ public @interface DataField {
   boolean sensitive() default false;
 
   /**
-   * An illustrative value. Must be obviously fake: datadict checks examples and fails the build on
-   * values that look real, such as a real-looking card number.
+   * An illustrative value. Must be obviously fake: the processor fails the build on an example that
+   * looks like real personal data. It rejects:
+   *
+   * <ul>
+   *   <li>email addresses, except at {@code example.com}, {@code example.org}, {@code example.net}
+   *       and their subdomains, or at a {@code .test}, {@code .example}, {@code .invalid} or {@code
+   *       localhost} domain;
+   *   <li>phone numbers, except North American numbers in the {@code 555-0100} to {@code 555-0199}
+   *       range reserved for fiction, such as {@code 202-555-0143};
+   *   <li>US Social Security numbers such as {@code 123-45-6789}, except ones that are never
+   *       issued: starting with {@code 000}, {@code 666} or {@code 9}, or with {@code 00} or {@code
+   *       0000} in the second or third group;
+   *   <li>card numbers of 13 to 19 digits that pass the Luhn check, except ones made of a single
+   *       repeated digit.
+   * </ul>
+   *
+   * <p>The error names the rule that matched, never the value. Pass {@code
+   * -Adatadict.lint.examples=warn} to the compiler to report these as warnings instead.
    *
    * @return the example, or empty
    */
