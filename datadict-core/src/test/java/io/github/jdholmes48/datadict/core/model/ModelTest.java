@@ -24,6 +24,10 @@ class ModelTest {
         true,
         Classification.NONE,
         "Stock keeping unit.",
+        "",
+        "",
+        false,
+        "",
         List.of(Constraint.of("NotNull")),
         Optional.empty(),
         Optional.of(new SourceLocation("com.example.Order", "sku")),
@@ -32,7 +36,16 @@ class ModelTest {
 
   private static EntityDescriptor entity(String name, List<FieldDescriptor> fields) {
     return new EntityDescriptor(
-        name, "orders", "An order.", fields, null, null, Optional.empty(), Optional.empty(), null);
+        name,
+        "orders",
+        "An order.",
+        "",
+        fields,
+        null,
+        null,
+        Optional.empty(),
+        Optional.empty(),
+        null);
   }
 
   @Test
@@ -46,6 +59,7 @@ class ModelTest {
             "Order",
             "orders",
             "An order.",
+            "",
             List.of(sku),
             List.of(index),
             List.of(customer),
@@ -53,7 +67,7 @@ class ModelTest {
             Optional.of(SourceLocation.ofType("com.example.Order")),
             Map.of("collation", "en"));
 
-    Dictionary dictionary = new Dictionary(List.of(order));
+    Dictionary dictionary = new Dictionary("", "", List.of(order));
 
     assertThat(dictionary.entities()).containsExactly(order);
     assertThat(order.fields().getFirst().path()).isEqualTo("items[].sku");
@@ -73,6 +87,10 @@ class ModelTest {
             null,
             null,
             null,
+            null,
+            false,
+            null,
+            null,
             Optional.empty(),
             Optional.empty(),
             null);
@@ -80,10 +98,14 @@ class ModelTest {
     assertThat(f.nativeType()).isEmpty();
     assertThat(f.classification()).isEqualTo(Classification.NONE);
     assertThat(f.description()).isEmpty();
+    assertThat(f.owner()).isEmpty();
+    assertThat(f.example()).isEmpty();
+    assertThat(f.since()).isEmpty();
     assertThat(f.constraints()).isEmpty();
     assertThat(f.dialectAttributes()).isEmpty();
     assertThat(new Deprecation(null, null)).isEqualTo(new Deprecation("", ""));
-    assertThat(new Dictionary(null).entities()).isEmpty();
+    assertThat(new Dictionary(null, null, null).entities()).isEmpty();
+    assertThat(new Dictionary(null, null, null).service()).isEmpty();
     assertThat(new Constraint("Size", null).parameters()).isEmpty();
   }
 
@@ -99,6 +121,10 @@ class ModelTest {
                 null,
                 null,
                 null,
+                null,
+                false,
+                null,
+                null,
                 Optional.empty(),
                 Optional.empty(),
                 null))
@@ -111,7 +137,7 @@ class ModelTest {
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> new IndexDescriptor("idx", List.of(), false, null))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new Dictionary(Arrays.asList((EntityDescriptor) null)))
+    assertThatThrownBy(() -> new Dictionary("", "", Arrays.asList((EntityDescriptor) null)))
         .isInstanceOf(NullPointerException.class);
   }
 
@@ -127,7 +153,8 @@ class ModelTest {
   @Test
   void sortsEntitiesByName() {
     Dictionary dictionary =
-        new Dictionary(List.of(entity("Product", List.of()), entity("Customer", List.of())));
+        new Dictionary(
+            "", "", List.of(entity("Product", List.of()), entity("Customer", List.of())));
 
     assertThat(dictionary.entities())
         .extracting(EntityDescriptor::name)
@@ -136,8 +163,8 @@ class ModelTest {
 
   @Test
   void rejectsDuplicateEntityNames() {
-    assertThatThrownBy(
-            () -> new Dictionary(List.of(entity("Order", List.of()), entity("Order", List.of()))))
+    assertThatThrownBy(() ->
+            new Dictionary("", "", List.of(entity("Order", List.of()), entity("Order", List.of()))))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Order");
   }
@@ -190,7 +217,7 @@ class ModelTest {
     assertThat(entity("Order", List.of(field("sku"))))
         .isEqualTo(entity("Order", List.of(field("sku"))))
         .isNotEqualTo(entity("Order", List.of(field("id"))));
-    assertThat(new Dictionary(List.of(entity("Order", List.of()))))
-        .isEqualTo(new Dictionary(List.of(entity("Order", List.of()))));
+    assertThat(new Dictionary("", "", List.of(entity("Order", List.of()))))
+        .isEqualTo(new Dictionary("", "", List.of(entity("Order", List.of()))));
   }
 }

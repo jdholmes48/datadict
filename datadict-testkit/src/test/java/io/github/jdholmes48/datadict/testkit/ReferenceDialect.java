@@ -54,6 +54,7 @@ final class ReferenceDialect implements MappingDialect {
         type.getSimpleName().toString(),
         value(type, ENTITY).orElseThrow(),
         context.javadoc(type),
+        "",
         builder.fields,
         List.of(),
         builder.relationships,
@@ -107,6 +108,10 @@ final class ReferenceDialect implements MappingDialect {
               ConstraintReader.required(constraints),
               Classification.NONE,
               context.javadoc(field),
+              "",
+              "",
+              false,
+              "",
               constraints,
               Optional.empty(),
               Optional.of(

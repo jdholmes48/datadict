@@ -49,6 +49,10 @@ public final class DictionaryJson {
         object(
             "schemaVersion",
             SCHEMA_VERSION,
+            "service",
+            dictionary.service(),
+            "version",
+            dictionary.version(),
             "entities",
             dictionary.entities().stream().map(DictionaryJson::entity).toList()));
   }
@@ -70,7 +74,10 @@ public final class DictionaryJson {
         throw new IllegalArgumentException(
             format("Unsupported schemaVersion %s, expected %d", version, SCHEMA_VERSION));
       }
-      return new Dictionary(list(root, "entities", DictionaryJson::readEntity));
+      return new Dictionary(
+          string(root, "service"),
+          string(root, "version"),
+          list(root, "entities", DictionaryJson::readEntity));
     } catch (NullPointerException e) {
       // The model's constructors throw this, named after the component, for missing values.
       throw new IllegalArgumentException(
@@ -87,6 +94,7 @@ public final class DictionaryJson {
         "name", entity.name(),
         "storageName", entity.storageName(),
         "description", entity.description(),
+        "owner", entity.owner(),
         "deprecation", orNull(entity.deprecation(), DictionaryJson::deprecation),
         "source", entity.source().map(DictionaryJson::source).orElse(null),
         "fields", entity.fields().stream().map(DictionaryJson::field).toList(),
@@ -104,6 +112,10 @@ public final class DictionaryJson {
         "required", field.required(),
         "classification", field.classification().name(),
         "description", field.description(),
+        "owner", field.owner(),
+        "example", field.example(),
+        "internal", field.internal(),
+        "since", field.since(),
         "constraints", field.constraints().stream().map(DictionaryJson::constraint).toList(),
         "deprecation", orNull(field.deprecation(), DictionaryJson::deprecation),
         "source", field.source().map(DictionaryJson::source).orElse(null),
@@ -156,6 +168,7 @@ public final class DictionaryJson {
         string(entityMap, "name"),
         string(entityMap, "storageName"),
         string(entityMap, "description"),
+        string(entityMap, "owner"),
         list(entityMap, "fields", DictionaryJson::readField),
         list(entityMap, "indexes", DictionaryJson::readIndex),
         list(entityMap, "relationships", DictionaryJson::readRelationship),
@@ -173,6 +186,10 @@ public final class DictionaryJson {
         bool(fieldMap, "required"),
         enumValue(fieldMap, "classification", Classification.class),
         string(fieldMap, "description"),
+        string(fieldMap, "owner"),
+        string(fieldMap, "example"),
+        bool(fieldMap, "internal"),
+        string(fieldMap, "since"),
         list(fieldMap, "constraints", DictionaryJson::readConstraint),
         optional(fieldMap, "deprecation", DictionaryJson::readDeprecation),
         optional(fieldMap, "source", DictionaryJson::readSource),

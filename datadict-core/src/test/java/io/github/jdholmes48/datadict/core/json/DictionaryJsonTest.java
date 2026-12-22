@@ -28,11 +28,14 @@ class DictionaryJsonTest {
 
   private static Dictionary withDescription(String description) {
     return new Dictionary(
+        "",
+        "",
         List.of(
             new EntityDescriptor(
                 "Order",
                 "orders",
                 description,
+                null,
                 null,
                 null,
                 null,
@@ -74,10 +77,14 @@ class DictionaryJsonTest {
     String first =
         DictionaryJson.write(
             new Dictionary(
+                "",
+                "",
                 List.of(SampleDictionary.order(), SampleDictionary.customer(), product(ab))));
     String second =
         DictionaryJson.write(
             new Dictionary(
+                "",
+                "",
                 List.of(product(ba), SampleDictionary.customer(), SampleDictionary.order())));
 
     assertThat(first).isEqualTo(second);
@@ -87,6 +94,7 @@ class DictionaryJsonTest {
     return new EntityDescriptor(
         "Product",
         "products",
+        "",
         "",
         List.of(),
         List.of(),

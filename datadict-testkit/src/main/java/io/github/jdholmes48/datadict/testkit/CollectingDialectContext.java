@@ -3,6 +3,7 @@ package io.github.jdholmes48.datadict.testkit;
 import static java.lang.String.format;
 
 import io.github.jdholmes48.datadict.core.DialectContext;
+import io.github.jdholmes48.datadict.core.javadoc.Javadoc;
 import io.github.jdholmes48.datadict.core.model.Constraint;
 import io.github.jdholmes48.datadict.core.validation.ConstraintReader;
 import java.util.ArrayList;
@@ -37,9 +38,7 @@ final class CollectingDialectContext implements DialectContext {
 
   @Override
   public String javadoc(Element element) {
-    // shortcut: only trims whitespace; switch to the shared core function from #6 when it lands.
-    String comment = elements().getDocComment(element);
-    return comment == null ? "" : comment.strip();
+    return Javadoc.toDescription(elements().getDocComment(element));
   }
 
   @Override

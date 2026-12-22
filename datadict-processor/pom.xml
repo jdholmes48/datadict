@@ -23,5 +23,16 @@
       <groupId>io.github.jdholmes48</groupId>
       <artifactId>datadict-annotations</artifactId>
     </dependency>
+    <!-- Test only: the golden-file test needs a real dialect and the annotations it reads. -->
+    <dependency>
+      <groupId>io.github.jdholmes48</groupId>
+      <artifactId>datadict-dialect-mongo</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.data</groupId>
+      <artifactId>spring-data-mongodb</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>

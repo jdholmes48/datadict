@@ -11,6 +11,7 @@ import java.util.Optional;
  * @param name the logical name, usually the class's simple name; unique within a dictionary
  * @param storageName the collection or table name in the store
  * @param description human-readable description, usually from Javadoc, or empty
+ * @param owner the team or person responsible for the entity's data, or empty
  * @param fields every field, nested ones included, in declaration order
  * @param indexes indexes declared on the entity
  * @param relationships references to other entities
@@ -22,6 +23,7 @@ public record EntityDescriptor(
     String name,
     String storageName,
     String description,
+    String owner,
     List<FieldDescriptor> fields,
     List<IndexDescriptor> indexes,
     List<Relationship> relationships,
@@ -38,6 +40,7 @@ public record EntityDescriptor(
     Checks.requireText(name, "name");
     Checks.requireText(storageName, "storageName");
     description = Checks.orEmpty(description);
+    owner = Checks.orEmpty(owner);
     fields = Checks.copy(fields);
     indexes = Checks.copy(indexes);
     relationships = Checks.copy(relationships);
