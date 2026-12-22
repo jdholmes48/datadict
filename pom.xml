@@ -237,8 +237,7 @@
         <artifactId>maven-surefire-plugin</artifactId>
       </plugin>
 
-      <!-- Coverage reports. The 85% gate on datadict-core is added in phase 1,
-           once the core has code to measure. -->
+      <!-- Coverage reports for every module. datadict-core adds an 85% line-coverage gate. -->
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
