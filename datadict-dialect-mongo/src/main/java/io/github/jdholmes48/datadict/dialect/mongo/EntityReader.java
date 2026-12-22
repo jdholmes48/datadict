@@ -14,6 +14,7 @@ import io.github.jdholmes48.datadict.core.validation.ConstraintReader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -74,7 +75,7 @@ final class EntityReader {
     warnUnsupported(entity);
     expanding.add(entity);
     addFields((DeclaredType) entity.asType(), "", "");
-    addCompoundIndexes();
+    addCompoundIndexes(entity, "");
   }
 
   List<FieldDescriptor> fields() {
@@ -231,6 +232,7 @@ final class EntityReader {
       return;
     }
     addFields((DeclaredType) type, pathPrefix, value.storedPath() + ".");
+    addCompoundIndexes(embedded, value.storedPath() + ".");
     expanding.remove(embedded);
   }
 
@@ -254,54 +256,110 @@ final class EntityReader {
                   .map(Object::toString)
                   .filter("DESCENDING"::equals)
                   .isPresent();
-          String name =
-              Mirrors.text(indexed, "name")
-                  .orElse(format("%s_%s", value.storedPath(), descending ? "-1" : "1"));
           indexes.add(
               new IndexDescriptor(
-                  name,
+                  indexName(indexed, value.storedPath(), descending),
                   List.of(value.path()),
                   Mirrors.flag(indexed, "unique"),
-                  Mirrors.attributes(indexed, Set.of("name", "unique"))));
+                  Mirrors.attributes(indexed, Set.of("name", "unique", "useGeneratedName"))));
         });
   }
 
-  private void addCompoundIndexes() {
-    List<AnnotationMirror> compound = new ArrayList<>();
-    for (AnnotationMirror annotation : entity.getAnnotationMirrors()) {
-      switch (Mirrors.name(annotation)) {
-        case COMPOUND_INDEX -> compound.add(annotation);
-        case COMPOUND_INDEXES -> compound.addAll(Mirrors.nested(annotation));
-        default -> {}
-      }
+  /**
+   * The name Spring Data gives an {@code @Indexed} index: MongoDB's generated name only when {@code
+   * useGeneratedName} is set, otherwise the stored path, or the given name, which on a nested field
+   * replaces the last path segment.
+   */
+  private static String indexName(AnnotationMirror indexed, String storedPath, boolean descending) {
+    if (Mirrors.flag(indexed, "useGeneratedName")) {
+      return format("%s_%s", storedPath, descending ? "-1" : "1");
     }
+    Optional<String> name = Mirrors.text(indexed, "name");
+    int dot = storedPath.lastIndexOf('.');
+    if (name.isEmpty()) {
+      return storedPath;
+    }
+    if (dot < 0) {
+      return name.get();
+    }
+    // Same as Spring's pathAwareIndexName, which removes every ".<field>" from the path.
+    return format("%s.%s", storedPath.replace(storedPath.substring(dot), ""), name.get());
+  }
+
+  /**
+   * Adds the compound indexes Spring Data creates for a type: on an embedded type, keys are
+   * prefixed with its stored path.
+   */
+  private void addCompoundIndexes(TypeElement type, String storedPrefix) {
+    List<AnnotationMirror> compound = new ArrayList<>();
+    nearest(type, COMPOUND_INDEXES)
+        .ifPresent(container -> compound.addAll(Mirrors.nested(container)));
+    nearest(type, COMPOUND_INDEX).ifPresent(compound::add);
     for (AnnotationMirror index : compound) {
-      Optional<Map<String, String>> keys =
+      Optional<Map<String, String>> parsed =
           IndexDefinition.parse(Mirrors.text(index, "def").orElse(""));
-      if (keys.isEmpty()) {
+      if (parsed.isEmpty()) {
         context.warning(
             "has a @CompoundIndex whose def is not a literal key document such as"
                 + " {'lastName': 1, 'age': -1}; the index is left out",
-            entity);
+            type);
         continue;
       }
+      Map<String, String> keys = new LinkedHashMap<>();
+      parsed.get().forEach((key, direction) -> keys.put(storedPrefix + key, direction));
       List<String> paths = new ArrayList<>();
-      for (String key : keys.get().keySet()) {
+      for (String key : keys.keySet()) {
         String path = pathsByStoredPath.get(key);
         if (path == null) {
           context.warning(
-              format("has a @CompoundIndex on %s, which is not a stored field", key), entity);
+              format("has a @CompoundIndex on %s, which is not a stored field", key), type);
           path = key;
         }
         paths.add(path);
       }
       indexes.add(
           new IndexDescriptor(
-              Mirrors.text(index, "name").orElse(IndexDefinition.defaultName(keys.get())),
+              compoundIndexName(index, storedPrefix, keys),
               paths,
               Mirrors.flag(index, "unique"),
-              Mirrors.attributes(index, Set.of("name", "unique"))));
+              Mirrors.attributes(index, Set.of("name", "unique", "useGeneratedName"))));
     }
+  }
+
+  /**
+   * The annotation on the type or its nearest superclass that has it, which is where Spring Data
+   * looks for each of {@code @CompoundIndex} and {@code @CompoundIndexes}.
+   */
+  private static Optional<AnnotationMirror> nearest(TypeElement type, String annotation) {
+    // shortcut: walks superclasses only, while Spring also searches interfaces; add them if an
+    // entity ever takes its indexes from an interface.
+    for (TypeMirror t = type.asType();
+        t instanceof DeclaredType declared;
+        t = MongoTypes.element(declared).getSuperclass()) {
+      Optional<AnnotationMirror> found = Mirrors.find(MongoTypes.element(declared), annotation);
+      if (found.isPresent()) {
+        return found;
+      }
+    }
+    return Optional.empty();
+  }
+
+  /**
+   * The name Spring Data gives a compound index. On the entity itself, the given name or MongoDB's
+   * generated one. On an embedded type, Spring prefixes the given name with the stored path, and
+   * with no name uses the stored path alone.
+   */
+  private static String compoundIndexName(
+      AnnotationMirror index, String storedPrefix, Map<String, String> keys) {
+    Optional<String> name = Mirrors.text(index, "name");
+    if (Mirrors.flag(index, "useGeneratedName") || (storedPrefix.isEmpty() && name.isEmpty())) {
+      return IndexDefinition.defaultName(keys);
+    }
+    if (storedPrefix.isEmpty()) {
+      return name.get();
+    }
+    String path = storedPrefix.substring(0, storedPrefix.length() - 1);
+    return name.map(n -> format("%s.%s", path, n)).orElse(path);
   }
 
   private void warnUnsupported(Element element) {

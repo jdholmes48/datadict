@@ -48,6 +48,7 @@ class MongoDialectTest {
           @Document
           @CompoundIndex(name = "by_sku_and_stock", def = "{'sku': 1, 'stock': -1}", unique = true)
           @CompoundIndex(def = "{\\"details.colour\\": 1, created_on: -1}")
+          @CompoundIndex(name = "ignored", useGeneratedName = true, def = "{'views': 1}")
           class Catalog {
             String id;
             @Indexed(unique = true) String sku;
@@ -62,7 +63,7 @@ class MongoDialectTest {
             Set<String> labels;
             String[] aliases;
             byte[] thumbnail;
-            Long views;
+            @Indexed(useGeneratedName = true) Long views;
             BigInteger big;
             double rating;
             Decimal128 precise;
@@ -74,13 +75,13 @@ class MongoDialectTest {
           }
           """,
           "sample.Details",
-          "package sample; class Details { @org.springframework.data.mongodb.core.mapping.Field(\"colour\") String color; }",
+          "package sample; @org.springframework.data.mongodb.core.index.CompoundIndex(def = \"{'colour': -1}\") class Details { @org.springframework.data.mongodb.core.mapping.Field(\"colour\") @org.springframework.data.mongodb.core.index.Indexed(name = \"colour_idx\") String color; }",
           "sample.Variant",
-          "package sample; class Variant { @org.springframework.data.mongodb.core.index.Indexed String code; }",
+          "package sample; @org.springframework.data.mongodb.core.index.CompoundIndex(name = \"by_code\", def = \"{'code': 1}\") class Variant { @org.springframework.data.mongodb.core.index.Indexed String code; }",
           "sample.Supplier",
           "package sample; @org.springframework.data.mongodb.core.mapping.Document(\"suppliers\") class Supplier { String id; }",
           "sample.Owned",
-          "package sample; abstract class Owned<T> { T owner; }",
+          "package sample; @org.springframework.data.mongodb.core.index.CompoundIndex(def = \"{'owner': 1}\") abstract class Owned<T> { T owner; }",
           "sample.Parcel",
           "package sample; @org.springframework.data.mongodb.core.mapping.Document class Parcel extends Owned<String> { String id; }");
 
@@ -194,12 +195,21 @@ class MongoDialectTest {
   void describesFieldAndCompoundIndexes() {
     assertThat(entity("Catalog").indexes())
         .containsExactly(
-            new IndexDescriptor("sku_1", List.of("sku"), true, Map.of()),
+            new IndexDescriptor("sku", List.of("sku"), true, Map.of()),
             new IndexDescriptor(
                 "stock_desc", List.of("stock"), false, Map.of("direction", "DESCENDING")),
             new IndexDescriptor(
-                "created_on_1", List.of("createdOn"), false, Map.of("expireAfterSeconds", "3600")),
-            new IndexDescriptor("variants.code_1", List.of("variants[].code"), false, Map.of()),
+                "created_on", List.of("createdOn"), false, Map.of("expireAfterSeconds", "3600")),
+            new IndexDescriptor("details.colour_idx", List.of("details.color"), false, Map.of()),
+            new IndexDescriptor(
+                "details", List.of("details.color"), false, Map.of("def", "{'colour': -1}")),
+            new IndexDescriptor("variants.code", List.of("variants[].code"), false, Map.of()),
+            new IndexDescriptor(
+                "variants.by_code",
+                List.of("variants[].code"),
+                false,
+                Map.of("def", "{'code': 1}")),
+            new IndexDescriptor("views_1", List.of("views"), false, Map.of()),
             new IndexDescriptor(
                 "by_sku_and_stock",
                 List.of("sku", "stock"),
@@ -209,7 +219,15 @@ class MongoDialectTest {
                 "details.colour_1_created_on_-1",
                 List.of("details.color", "createdOn"),
                 false,
-                Map.of("def", "{\"details.colour\": 1, created_on: -1}")));
+                Map.of("def", "{\"details.colour\": 1, created_on: -1}")),
+            new IndexDescriptor("views_1", List.of("views"), false, Map.of("def", "{'views': 1}")));
+  }
+
+  @Test
+  void readsCompoundIndexesFromSuperclasses() {
+    assertThat(entity("Parcel").indexes())
+        .containsExactly(
+            new IndexDescriptor("owner_1", List.of("owner"), false, Map.of("def", "{'owner': 1}")));
   }
 
   @Test
