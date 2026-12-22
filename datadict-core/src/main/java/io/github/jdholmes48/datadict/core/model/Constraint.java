@@ -6,8 +6,11 @@ import java.util.Map;
  * A rule a field's values must satisfy, such as {@code NotNull} or {@code Size} with {@code min}
  * and {@code max} parameters.
  *
- * @param kind the constraint name, usually the simple name of the annotation it came from
- * @param parameters constraint arguments by name, rendered as text
+ * @param kind the constraint name: the simple name for Jakarta Validation's own constraints, such
+ *     as {@code NotNull}, and the fully qualified annotation name for custom ones
+ * @param parameters constraint arguments by name, rendered as text. Only arguments set in source
+ *     appear; a missing one has the annotation's default, so {@code Size} with only {@code max} has
+ *     the default {@code min}
  */
 public record Constraint(String kind, Map<String, String> parameters) {
 

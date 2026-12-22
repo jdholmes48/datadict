@@ -39,7 +39,9 @@ public interface DialectContext {
 
   /**
    * Reads the Jakarta Validation constraints on an element. Shared by every dialect, because
-   * constraints mean the same whatever the store.
+   * constraints mean the same whatever the store. Pass the result to {@link
+   * io.github.jdholmes48.datadict.core.validation.ConstraintReader#required} to decide whether the
+   * field is required.
    *
    * @param element a field or accessor
    * @return the constraints in declaration order, possibly empty
