@@ -122,6 +122,93 @@ class DataDictProcessorTest {
         .doesNotContain("\tat ");
   }
 
+  private static final String CARD_TEST_NUMBER = "4111 1111 1111 1111";
+
+  private static Map<String, String> customerWithExample(String example) {
+    return Map.of(
+        "shop.Customer",
+        format(
+            """
+            package shop;
+            import io.github.jdholmes48.datadict.annotations.DataField;
+            @org.springframework.data.mongodb.core.mapping.Document
+            class Customer {
+              String id;
+              @DataField(example = "%s") String card;
+              Address home;
+              Address work;
+            }
+            """,
+            example),
+        "shop.Address",
+        """
+        package shop;
+        import io.github.jdholmes48.datadict.annotations.DataField;
+        class Address {
+          @DataField(example = "someone@shop-sample.io") String email;
+        }
+        """);
+  }
+
+  @Test
+  void failsOnRealLookingExamplesWithoutPrintingThem() {
+    Compilation compilation =
+        compile(
+            List.of("-Adatadict.service=shop"), List.of(), customerWithExample(CARD_TEST_NUMBER));
+
+    assertThat(compilation.errors())
+        .containsExactlyInAnyOrder(
+            "datadict: the example looks like a card number, because it passes the Luhn check;"
+                + " change a digit so the check fails, or use the same digit throughout, or pass"
+                + " -Adatadict.lint.examples=warn to report this as a warning",
+            "datadict: the example looks like a real email address; use an address at"
+                + " example.com, example.org or example.net, or at a .test domain, or pass"
+                + " -Adatadict.lint.examples=warn to report this as a warning");
+    assertThat(compilation.errors())
+        .noneMatch(m -> m.contains(CARD_TEST_NUMBER) || m.contains("shop-sample"));
+    assertThat(output.resolve(DataDictProcessor.RESOURCE)).doesNotExist();
+  }
+
+  @Test
+  void attachesExampleErrorsToTheField() {
+    Compilation compilation =
+        compile(
+            List.of("-Adatadict.service=shop"), List.of(), customerWithExample(CARD_TEST_NUMBER));
+
+    assertThat(compilation.errorSources()).contains("card", "email");
+  }
+
+  @Test
+  void downgradesExampleErrorsToWarnings() {
+    Compilation compilation =
+        compile(
+            List.of("-Adatadict.service=shop", "-Adatadict.lint.examples=warn"),
+            List.of(),
+            customerWithExample(CARD_TEST_NUMBER));
+
+    assertThat(compilation.errors()).isEmpty();
+    assertThat(compilation.warnings())
+        .hasSize(2)
+        .allMatch(m -> m.startsWith("datadict: the example looks like"))
+        .noneMatch(m -> m.contains("-Adatadict.lint.examples=warn"));
+    assertThat(output.resolve(DataDictProcessor.RESOURCE)).exists();
+  }
+
+  @Test
+  void warnsAboutAnUnknownLintLevel() {
+    Compilation compilation =
+        compile(
+            List.of("-Adatadict.service=shop", "-Adatadict.lint.examples=off"),
+            List.of(),
+            customerWithExample("0000 0000 0000 0000"));
+
+    assertThat(compilation.warnings())
+        .contains(
+            "datadict: -Adatadict.lint.examples=off is not error or warn, so examples are"
+                + " checked as errors");
+    assertThat(compilation.errors()).singleElement().asString().contains("email address");
+  }
+
   @Test
   void reportsTypesThatSeveralDialectsSupport() {
     Compilation compilation =
@@ -197,7 +284,8 @@ class DataDictProcessorTest {
         .startsWith("datadict: embeds Node inside itself");
   }
 
-  private record Compilation(List<String> errors, List<String> warnings, Path output) {
+  private record Compilation(
+      List<String> errors, List<String> warnings, List<String> errorSources, Path output) {
 
     String dictionary() {
       try {
@@ -231,6 +319,7 @@ class DataDictProcessorTest {
     return new Compilation(
         messages(diagnostics, Diagnostic.Kind.ERROR),
         messages(diagnostics, Diagnostic.Kind.WARNING),
+        sources(diagnostics, Diagnostic.Kind.ERROR),
         output);
   }
 
@@ -239,6 +328,27 @@ class DataDictProcessorTest {
     return diagnostics.getDiagnostics().stream()
         .filter(d -> d.getKind() == kind)
         .map(d -> d.getMessage(Locale.ROOT))
+        .toList();
+  }
+
+  /** The source text each diagnostic points at, from its position to the end of that word. */
+  private static List<String> sources(
+      DiagnosticCollector<JavaFileObject> diagnostics, Diagnostic.Kind kind) {
+    return diagnostics.getDiagnostics().stream()
+        .filter(d -> d.getKind() == kind && d.getSource() != null && d.getPosition() >= 0)
+        .map(d -> {
+          try {
+            String text = d.getSource().getCharContent(true).toString();
+            int start = (int) d.getPosition();
+            int end = start;
+            while (end < text.length() && Character.isJavaIdentifierPart(text.charAt(end))) {
+              end++;
+            }
+            return text.substring(start, end);
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        })
         .toList();
   }
 
