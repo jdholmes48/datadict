@@ -49,8 +49,9 @@
     <module>datadict-processor</module>
     <module>datadict-dialect-mongo</module>
     <module>datadict-testkit</module>
+    <module>datadict-spring-boot-starter</module>
+    <module>datadict-sample-app</module>
     <!-- Added in later phases:
-         datadict-spring-boot-starter, datadict-sample-app (phase 2)
          datadict-maven-plugin (phase 3)
          datadict-introspect-mongo (phase 4)
          datadict-mcp (phase 5)
@@ -70,6 +71,8 @@
     <archunit.version>1.5.1</archunit.version>
     <jakarta-validation.version>3.1.1</jakarta-validation.version>
     <spring-data-mongodb.version>5.2.1</spring-data-mongodb.version>
+    <!-- Imported as a BOM only by the starter and the sample app. CI also builds with 4.1. -->
+    <spring-boot.version>4.2.1</spring-boot.version>
     <errorprone.version>2.54.0</errorprone.version>
 
     <!-- Plugin versions -->
@@ -107,6 +110,11 @@
       <dependency>
         <groupId>io.github.jdholmes48</groupId>
         <artifactId>datadict-testkit</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.jdholmes48</groupId>
+        <artifactId>datadict-spring-boot-starter</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

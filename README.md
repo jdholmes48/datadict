@@ -122,6 +122,8 @@ datadict uses a ports-and-adapters architecture. The core has no framework or da
 | `datadict-processor` | Compile-time generator |
 | `datadict-dialect-mongo` | Spring Data MongoDB support |
 | `datadict-testkit` | Contract tests every database dialect must pass |
+| `datadict-spring-boot-starter` | Spring Boot auto-configuration for the UI and REST API (off by default) |
+| `datadict-sample-app` | Example Spring Boot app (not published) |
 | `datadict-bom` | Bill of materials for aligning module versions |
 
 ## Building
