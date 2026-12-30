@@ -66,6 +66,11 @@
         <artifactId>datadict-testkit</artifactId>
         <version>${project.version}</version>
       </dependency>
+      <dependency>
+        <groupId>io.github.jdholmes48</groupId>
+        <artifactId>datadict-spring-boot-starter</artifactId>
+        <version>${project.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
